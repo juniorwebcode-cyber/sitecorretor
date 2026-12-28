@@ -34,10 +34,41 @@ const ai = new GoogleGenAI({
   },
 });
 
+// Helper to block loopback/private/metadata hosts in image proxy
+function isSafeExternalImageUrl(raw: string): URL | null {
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    const host = parsed.hostname.toLowerCase();
+    if (
+      host === 'localhost' ||
+      host === '::1' ||
+      host === '0.0.0.0' ||
+      host.startsWith('127.') ||
+      host.startsWith('10.') ||
+      host.startsWith('192.168.') ||
+      host.startsWith('169.254.') ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(host) ||
+      host.endsWith('.local') ||
+      host.endsWith('.internal')
+    ) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
 // 0. Vercel Blob Direct Client Token Endpoint (Bypasses 4.5MB Vercel serverless payload limit for large videos & unlimited photos)
 app.post('/api/blob-token', async (req, res) => {
   try {
-    const token = process.env.BLOB_READ_WRITE_TOKEN || 'vercel_blob_rw_SgNAy9Ymf4TxrU5m_TXI7k0fHzE00wAz7xjK6fPvBZRQtG9';
+    const token = process.env.BLOB_READ_WRITE_TOKEN;
+    if (!token) {
+      return res.status(503).json({
+        error: 'Vercel Blob não configurado. Defina BLOB_READ_WRITE_TOKEN nas variáveis de ambiente do servidor.',
+      });
+    }
     const jsonResponse = await handleUpload({
       body: req.body as HandleUploadBody,
       request: req,
@@ -46,8 +77,15 @@ app.post('/api/blob-token', async (req, res) => {
         allowedContentTypes: [
           'image/*',
           'video/*',
-          'application/*',
-          'text/*',
+          'application/pdf',
+          'application/zip',
+          'application/x-zip-compressed',
+          'application/msword',
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          'application/vnd.ms-excel',
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          'text/plain',
+          'text/csv',
         ],
         maximumSizeInBytes: 500 * 1024 * 1024,
         addRandomSuffix: true,
@@ -68,8 +106,11 @@ app.post('/api/upload', upload.single('file'), async (req, res) => {
       return res.status(400).json({ error: 'Nenhum arquivo enviado' });
     }
 
-    const token = process.env.BLOB_READ_WRITE_TOKEN || 'vercel_blob_rw_SgNAy9Ymf4TxrU5m_TXI7k0fHzE00wAz7xjK6fPvBZRQtG9';
-    const cleanOriginalName = (req.file.originalname || 'upload.jpg').replace(/[^a-zA-Z0-9._-]/g, '_');
+    const token = process.env.BLOB_READ_WRITE_TOKEN;
+    const cleanOriginalName = (req.file.originalname || 'upload.jpg')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-zA-Z0-9._-]/g, '_');
     const isVideo = req.file.mimetype?.startsWith('video/');
     const isImage = req.file.mimetype?.startsWith('image/');
     const folder = isVideo ? 'videos' : isImage ? 'fotos' : 'anexos';
@@ -78,7 +119,8 @@ app.post('/api/upload', upload.single('file'), async (req, res) => {
     if (token) {
       const blob = await put(filename, req.file.buffer, {
         access: 'public',
-        contentType: req.file.mimetype || (isVideo ? 'video/mp4' : 'image/jpeg'),
+        addRandomSuffix: true,
+        contentType: req.file.mimetype || (isVideo ? 'video/mp4' : isImage ? 'image/jpeg' : 'application/octet-stream'),
         token,
       });
 
@@ -86,21 +128,15 @@ app.post('/api/upload', upload.single('file'), async (req, res) => {
         success: true,
         url: blob.url,
         pathname: blob.pathname,
+        storeId: process.env.BLOB_STORE_ID || undefined,
         provider: 'vercel-blob',
         fileType: isVideo ? 'video' : isImage ? 'image' : 'document',
         size: req.file.size,
       });
     }
 
-    // In local dev without BLOB_READ_WRITE_TOKEN, return data URL so upload never fails
-    const base64 = `data:${req.file.mimetype || (isVideo ? 'video/mp4' : 'image/jpeg')};base64,${req.file.buffer.toString('base64')}`;
-    return res.json({
-      success: true,
-      url: base64,
-      provider: 'local-fallback',
-      fileType: isVideo ? 'video' : isImage ? 'image' : 'document',
-      size: req.file.size,
-      message: 'Arquivo processado com sucesso. Configure BLOB_READ_WRITE_TOKEN para CDN em nuvem permanente.',
+    return res.status(503).json({
+      error: 'Vercel Blob não configurado. Defina BLOB_READ_WRITE_TOKEN nas variáveis de ambiente do servidor.',
     });
   } catch (error: any) {
     console.error('Vercel Blob upload failure:', error);
@@ -118,33 +154,39 @@ app.post('/api/upload/multiple', upload.array('files', 100), async (req, res) =>
       return res.status(400).json({ error: 'Nenhum arquivo enviado' });
     }
 
-    const token = process.env.BLOB_READ_WRITE_TOKEN || 'vercel_blob_rw_SgNAy9Ymf4TxrU5m_TXI7k0fHzE00wAz7xjK6fPvBZRQtG9';
+    const token = process.env.BLOB_READ_WRITE_TOKEN;
+    if (!token) {
+      return res.status(503).json({
+        error: 'Vercel Blob não configurado. Defina BLOB_READ_WRITE_TOKEN nas variáveis de ambiente do servidor.',
+      });
+    }
     const uploadedUrls: string[] = [];
 
     for (const f of files) {
-      const cleanOriginalName = (f.originalname || 'upload.jpg').replace(/[^a-zA-Z0-9._-]/g, '_');
+      const cleanOriginalName = (f.originalname || 'upload.jpg')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9._-]/g, '_');
       const isVideo = f.mimetype?.startsWith('video/');
       const isImage = f.mimetype?.startsWith('image/');
       const folder = isVideo ? 'videos' : isImage ? 'fotos' : 'anexos';
       const filename = `lucas-sarmento/${folder}/${Date.now()}-${cleanOriginalName}`;
 
-      if (token) {
-        const blob = await put(filename, f.buffer, {
-          access: 'public',
-          contentType: f.mimetype || (isVideo ? 'video/mp4' : 'image/jpeg'),
-          token,
-        });
-        uploadedUrls.push(blob.url);
-      } else {
-        const base64 = `data:${f.mimetype || (isVideo ? 'video/mp4' : 'image/jpeg')};base64,${f.buffer.toString('base64')}`;
-        uploadedUrls.push(base64);
-      }
+      const blob = await put(filename, f.buffer, {
+        access: 'public',
+        addRandomSuffix: true,
+        contentType: f.mimetype || (isVideo ? 'video/mp4' : isImage ? 'image/jpeg' : 'application/octet-stream'),
+        token,
+      });
+      uploadedUrls.push(blob.url);
     }
 
     return res.json({
       success: true,
       urls: uploadedUrls,
       count: uploadedUrls.length,
+      storeId: process.env.BLOB_STORE_ID || undefined,
+      provider: 'vercel-blob',
     });
   } catch (error: any) {
     console.error('Multiple upload failure:', error);
@@ -162,12 +204,20 @@ app.get('/api/proxy-image', async (req, res) => {
       return res.status(400).send('URL de imagem ausente');
     }
 
-    const response = await fetch(imageUrl);
+    const safeUrl = isSafeExternalImageUrl(imageUrl);
+    if (!safeUrl) {
+      return res.status(400).send('URL de imagem inválida ou não permitida');
+    }
+
+    const response = await fetch(safeUrl.toString());
     if (!response.ok) {
       return res.status(response.status).send('Erro ao buscar imagem externa');
     }
 
     const contentType = response.headers.get('content-type') || 'image/jpeg';
+    if (!contentType.startsWith('image/')) {
+      return res.status(400).send('Conteúdo retornado não é uma imagem');
+    }
     const buffer = await response.arrayBuffer();
 
     res.setHeader('Content-Type', contentType);
