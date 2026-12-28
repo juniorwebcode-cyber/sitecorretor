@@ -264,8 +264,21 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         };
         return { data: migratedData, migrated: true };
       }
+      const isStaleHost = (u?: string) => {
+        if (!u) return false;
+        const l = u.toLowerCase();
+        return (
+          l.includes('ais-dev-') ||
+          l.includes('ais-pre-') ||
+          l.includes('.run.app') ||
+          l.includes('://localhost') ||
+          l.includes('://127.0.0.1') ||
+          l.includes('postimg.cc')
+        );
+      };
       const isOldLogo =
         !raw.logoUrl ||
+        isStaleHost(raw.logoUrl) ||
         raw.logoUrl.includes('3xMpQdvV') ||
         raw.logoUrl.includes('skyline') ||
         raw.logoUrl.includes('RhPjD53T') ||
@@ -274,6 +287,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         raw.logoUrl.includes('lucas-logo.svg');
       const isOldAvatar =
         !raw.avatarUrl ||
+        isStaleHost(raw.avatarUrl) ||
         raw.avatarUrl.includes('unsplash') ||
         raw.avatarUrl.includes('Whats-App-Image') ||
         raw.avatarUrl.includes('V6v7JDFN') ||
@@ -287,7 +301,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           logoUrl: isOldLogo ? LUCAS_ASSETS.logo : normalizeLucasAssetUrl(raw.logoUrl, LUCAS_ASSETS.logo),
           avatarUrl: isOldAvatar ? LUCAS_ASSETS.portraitClean : normalizeLucasAssetUrl(raw.avatarUrl, LUCAS_ASSETS.portraitClean),
         },
-        migrated: isOldLogo,
+        migrated: isOldLogo && !raw.logoUrl?.includes('/lucas-logo-oficial.png'),
       };
     };
 

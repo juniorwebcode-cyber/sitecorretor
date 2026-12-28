@@ -31,14 +31,20 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
             {/* Brand */}
             <div className="space-y-4">
-              <div className="flex items-center gap-3.5">
+              <div className="flex items-center gap-3 min-w-0">
                 <img
                   src={settings.logoUrl || LUCAS_ASSETS.logo}
                   alt="Logo oficial Lucas Sarmento"
                   referrerPolicy="no-referrer"
-                  className="h-20 sm:h-24 w-auto object-contain bg-transparent shrink-0"
+                  onError={(e) => {
+                    const target = e.currentTarget;
+                    if (target.dataset.fallbackApplied) return;
+                    target.dataset.fallbackApplied = '1';
+                    target.src = LUCAS_ASSETS.logo;
+                  }}
+                  className="h-16 min-[390px]:h-20 sm:h-24 w-auto object-contain bg-transparent shrink-0"
                 />
-                <span className="font-editorial text-xl font-bold text-white tracking-tight">
+                <span className="font-editorial text-lg sm:text-xl font-bold text-white tracking-tight truncate">
                   {settings.commercialName || 'Lucas Sarmento'}
                 </span>
               </div>

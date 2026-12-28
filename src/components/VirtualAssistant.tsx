@@ -180,7 +180,14 @@ export const VirtualAssistant: React.FC<{ onNavigate?: (route: string) => void }
   ];
 
   return (
-    <aside aria-label="Atendimento Lucas Sarmento" className="fixed bottom-6 left-6 z-40">
+    <aside
+      aria-label="Atendimento Lucas Sarmento"
+      className={
+        isOpen
+          ? 'fixed left-3 right-3 bottom-3 sm:left-6 sm:right-auto sm:bottom-6 z-50'
+          : 'fixed bottom-4 left-3 sm:bottom-6 sm:left-6 z-40'
+      }
+    >
       {!isOpen && (
         <motion.button
           whileHover={{ scale: 1.04, y: -2 }}
@@ -194,6 +201,12 @@ export const VirtualAssistant: React.FC<{ onNavigate?: (route: string) => void }
             src={settings.avatarUrl || LUCAS_ASSETS.avatarCircle}
             alt="Lucas Sarmento"
             referrerPolicy="no-referrer"
+            onError={(e) => {
+              const target = e.currentTarget;
+              if (target.dataset.fallbackApplied) return;
+              target.dataset.fallbackApplied = '1';
+              target.src = LUCAS_ASSETS.avatarCircle;
+            }}
             className="w-10 h-10 rounded-full object-cover object-top border border-[#C9A227]/50 shrink-0"
           />
           <div className="hidden sm:flex flex-col text-left leading-tight">
@@ -210,14 +223,20 @@ export const VirtualAssistant: React.FC<{ onNavigate?: (route: string) => void }
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 18 }}
             transition={{ duration: 0.24, ease: MOTION_EASE }}
-            className="w-[340px] sm:w-[392px] h-[510px] max-h-[82vh] bg-[#F7F8FA] border border-slate-200 rounded-xl shadow-2xl flex flex-col overflow-hidden text-[#0B1220]"
+            className="w-full sm:w-[392px] h-[min(510px,calc(100dvh-96px))] max-w-full bg-[#F7F8FA] border border-slate-200 rounded-xl shadow-2xl flex flex-col overflow-hidden text-[#0B1220]"
           >
             <div className="bg-[#060B15] bg-architectural-grid text-white px-4 py-3.5 flex items-center justify-between border-b border-[#1E293B]">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 <img
                   src={settings.avatarUrl || LUCAS_ASSETS.avatarCircle}
                   alt="Lucas Sarmento"
                   referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    const target = e.currentTarget;
+                    if (target.dataset.fallbackApplied) return;
+                    target.dataset.fallbackApplied = '1';
+                    target.src = LUCAS_ASSETS.avatarCircle;
+                  }}
                   className="w-10 h-10 rounded-full object-cover object-top border border-[#C9A227]/60 shrink-0"
                 />
                 <div>
@@ -353,12 +372,12 @@ export const VirtualAssistant: React.FC<{ onNavigate?: (route: string) => void }
                 placeholder="Ex: Quero ver a casa no EcoPark 3..."
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
-                className="flex-1 px-3 py-2 text-xs rounded-md border border-slate-300 focus:outline-none focus:border-[#0B1220] text-slate-800"
+                className="flex-1 min-w-0 px-3 py-2 text-base sm:text-xs rounded-md border border-slate-300 focus:outline-none focus:border-[#0B1220] text-slate-800"
               />
               <button
                 type="submit"
                 disabled={!inputText.trim()}
-                className="p-2 bg-[#C9A227] hover:bg-[#D9B643] text-[#0B1220] rounded-md disabled:opacity-40 transition-colors btn-gold-shimmer"
+                className="p-2.5 sm:p-2 bg-[#C9A227] hover:bg-[#D9B643] text-[#0B1220] rounded-md disabled:opacity-40 transition-colors btn-gold-shimmer shrink-0"
                 aria-label="Enviar mensagem"
               >
                 <Send className="w-4 h-4" />

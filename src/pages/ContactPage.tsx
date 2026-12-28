@@ -55,8 +55,8 @@ export const ContactPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F8FA] text-[#0B1220]">
-      <section className="relative film-grain bg-[#060B15] bg-architectural-grid text-white py-20 px-4 sm:px-6 lg:px-8 border-b border-[#1E293B] overflow-hidden">
+    <div className="min-h-screen bg-[#F7F8FA] text-[#0B1220] overflow-x-clip">
+      <section className="relative film-grain bg-[#060B15] bg-architectural-grid text-white py-14 sm:py-20 px-4 sm:px-6 lg:px-8 border-b border-[#1E293B] overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[260px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(201,162,39,0.16),transparent_68%)]"
@@ -146,7 +146,7 @@ export const ContactPage: React.FC = () => {
             </div>
           </CinematicReveal>
 
-          <CinematicReveal delay={0.08} className="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-8 shadow-sm">
+          <CinematicReveal delay={0.08} className="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-5 sm:p-8 shadow-sm">
             <h3 className="font-editorial text-2xl font-bold text-[#0B1220] mb-2">
               Envie sua Mensagem
             </h3>
@@ -166,7 +166,7 @@ export const ContactPage: React.FC = () => {
                     placeholder="Seu nome completo"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-lg bg-[#F8F9FB] border border-slate-300 text-sm text-[#0F172A] outline-none focus:border-[#0B1220]"
+                    className="w-full px-4 py-2.5 rounded-lg bg-[#F8F9FB] border border-slate-300 text-base sm:text-sm text-[#0F172A] outline-none focus:border-[#0B1220]"
                   />
                 </div>
 
@@ -181,7 +181,7 @@ export const ContactPage: React.FC = () => {
                       placeholder="(99) 99000-0000"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-lg bg-[#F8F9FB] border border-slate-300 text-sm text-[#0F172A] outline-none focus:border-[#0B1220]"
+                      className="w-full px-4 py-2.5 rounded-lg bg-[#F8F9FB] border border-slate-300 text-base sm:text-sm text-[#0F172A] outline-none focus:border-[#0B1220]"
                     />
                   </div>
 
@@ -194,7 +194,7 @@ export const ContactPage: React.FC = () => {
                       placeholder="voce@email.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-lg bg-[#F8F9FB] border border-slate-300 text-sm text-[#0F172A] outline-none focus:border-[#0B1220]"
+                      className="w-full px-4 py-2.5 rounded-lg bg-[#F8F9FB] border border-slate-300 text-base sm:text-sm text-[#0F172A] outline-none focus:border-[#0B1220]"
                     />
                   </div>
                 </div>
@@ -208,7 +208,7 @@ export const ContactPage: React.FC = () => {
                     placeholder="Ex: Procuro casa no EcoPark 3 ou apartamento mobiliado no Três Poderes..."
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-lg bg-[#F8F9FB] border border-slate-300 text-sm text-[#0F172A] outline-none focus:border-[#0B1220] resize-none"
+                    className="w-full px-4 py-2.5 rounded-lg bg-[#F8F9FB] border border-slate-300 text-base sm:text-sm text-[#0F172A] outline-none focus:border-[#0B1220] resize-none"
                   />
                 </div>
 

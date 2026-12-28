@@ -44,20 +44,26 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, navigate }) => {
           : 'bg-[#060B15] border-b border-[#1E293B]/70'
       }`}
     >
-      <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 lg:gap-8">
+      <div className="max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2.5 sm:gap-4 lg:gap-8 min-w-0">
         {/* Zone 1: Large legible transparent official logo + name beside it without increasing 72px menu height */}
         <button
           onClick={() => navigate('/')}
-          className="flex items-center gap-2.5 sm:gap-3.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] rounded-md shrink-0 whitespace-nowrap transition-opacity hover:opacity-90 py-0"
+          className="flex items-center gap-2 sm:gap-3.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] rounded-md min-w-0 shrink transition-opacity hover:opacity-90 py-0"
           aria-label={settings.commercialName || 'Lucas Sarmento'}
         >
           <img
             src={settings.logoUrl || LUCAS_ASSETS.logo}
             alt="Logo oficial Lucas Sarmento"
             referrerPolicy="no-referrer"
-            className="h-[58px] sm:h-[64px] w-auto object-contain bg-transparent shrink-0"
+            onError={(e) => {
+              const target = e.currentTarget;
+              if (target.dataset.fallbackApplied) return;
+              target.dataset.fallbackApplied = '1';
+              target.src = LUCAS_ASSETS.logo;
+            }}
+            className="h-[48px] min-[390px]:h-[56px] sm:h-[64px] w-auto object-contain bg-transparent shrink-0"
           />
-          <span className="font-editorial text-base sm:text-lg lg:text-xl font-bold text-white tracking-tight whitespace-nowrap shrink-0">
+          <span className="font-editorial text-sm min-[390px]:text-base sm:text-lg lg:text-xl font-bold text-white tracking-tight whitespace-nowrap truncate">
             {settings.commercialName || 'Lucas Sarmento'}
           </span>
         </button>

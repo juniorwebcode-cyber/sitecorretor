@@ -81,7 +81,7 @@ export const FinancingSimulator: React.FC<FinancingSimulatorProps> = ({
 
   return (
     <div className="space-y-12">
-      <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 lg:p-10 shadow-sm">
+      <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-8 lg:p-10 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-8 border-b border-slate-200 gap-4">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-lg bg-[#0B1220] text-[#D4AF37] flex items-center justify-center shrink-0">

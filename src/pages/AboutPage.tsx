@@ -25,8 +25,8 @@ export const AboutPage: React.FC<AboutPageProps> = ({ navigate }) => {
   const instagramUrl = settings.instagramUrl || LUCAS_INSTAGRAM_URL;
 
   return (
-    <div className="min-h-screen bg-[#F7F8FA] text-[#0B1220]">
-      <section className="relative film-grain bg-[#060B15] bg-architectural-grid text-white py-20 px-4 sm:px-6 lg:px-8 border-b border-[#1E293B] overflow-hidden">
+    <div className="min-h-screen bg-[#F7F8FA] text-[#0B1220] overflow-x-clip">
+      <section className="relative film-grain bg-[#060B15] bg-architectural-grid text-white py-14 sm:py-20 px-4 sm:px-6 lg:px-8 border-b border-[#1E293B] overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[260px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(201,162,39,0.16),transparent_68%)]"
@@ -48,19 +48,25 @@ export const AboutPage: React.FC<AboutPageProps> = ({ navigate }) => {
       </section>
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-14">
-        <CinematicReveal className="bg-white rounded-xl border border-slate-200 p-8 sm:p-10 grid grid-cols-1 md:grid-cols-12 gap-10 items-center shadow-sm">
+        <CinematicReveal className="bg-white rounded-xl border border-slate-200 p-5 sm:p-10 grid grid-cols-1 md:grid-cols-12 gap-8 sm:gap-10 items-center shadow-sm">
           <div className="md:col-span-5 flex flex-col items-center space-y-4">
-            <div className="relative p-3.5">
+            <div className="relative p-3 sm:p-3.5 max-w-full">
               <div
                 aria-hidden="true"
                 className="absolute inset-0 rounded-full border border-dashed border-[#C9A227]/45 animate-orbit-slow pointer-events-none"
               />
-              <div className="relative w-56 h-56 sm:w-64 sm:h-64 rounded-full overflow-hidden border border-[#C9A227]/60 bg-[#0A1220] shadow-[0_24px_54px_-14px_rgba(6,11,21,0.38)]">
+              <div className="relative w-52 h-52 min-[390px]:w-56 min-[390px]:h-56 sm:w-64 sm:h-64 rounded-full overflow-hidden border border-[#C9A227]/60 bg-[#0A1220] shadow-[0_24px_54px_-14px_rgba(6,11,21,0.38)]">
                 <img
                   src={settings.avatarUrl || LUCAS_ASSETS.portraitClean}
                   alt={settings.brokerName || 'Lucas Sarmento — Corretor de Imóveis'}
                   referrerPolicy="no-referrer"
                   decoding="async"
+                  onError={(e) => {
+                    const target = e.currentTarget;
+                    if (target.dataset.fallbackApplied) return;
+                    target.dataset.fallbackApplied = '1';
+                    target.src = LUCAS_ASSETS.portraitClean;
+                  }}
                   className="w-full h-full object-cover object-top block"
                 />
               </div>

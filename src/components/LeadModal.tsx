@@ -91,8 +91,8 @@ export const LeadModal: React.FC<LeadModalProps> = ({
   )}`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#070D19]/80 backdrop-blur-sm animate-fadeIn">
-      <div className="relative w-full max-w-lg bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-2xl text-[#0F172A] max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#070D19]/80 backdrop-blur-sm animate-fadeIn">
+      <div className="relative w-full max-w-lg bg-white border border-slate-200 rounded-xl p-5 sm:p-8 shadow-2xl text-[#0F172A] max-h-[90dvh] overflow-y-auto">
         <button
           onClick={onClose}
           className="absolute top-5 right-5 text-slate-400 hover:text-slate-700 p-1.5 rounded-md bg-slate-100 hover:bg-slate-200 transition-colors"

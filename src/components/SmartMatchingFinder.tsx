@@ -58,9 +58,9 @@ export const SmartMatchingFinder: React.FC<SmartMatchingFinderProps> = ({
     <div className="w-full max-w-5xl mx-auto">
       <div className="glass-ivory rounded-2xl shadow-[0_28px_70px_-16px_rgba(6,11,21,0.52)] border border-white/80 overflow-hidden">
         {/* Top Conversational Search Band */}
-        <div className="p-5 sm:p-7 pb-5 border-b border-slate-200/80">
-          <div className="flex items-center justify-between gap-4 mb-1.5">
-            <label className="font-editorial text-xl sm:text-3xl font-bold text-[#0B1220] tracking-tight">
+        <div className="p-4 sm:p-7 pb-4 sm:pb-5 border-b border-slate-200/80">
+          <div className="flex items-start sm:items-center justify-between gap-3 mb-1.5">
+            <label className="font-editorial text-lg min-[390px]:text-xl sm:text-3xl font-bold text-[#0B1220] tracking-tight leading-snug">
               Qual imóvel você procura em Imperatriz?
             </label>
             {hasAnyFilter && (
@@ -73,12 +73,12 @@ export const SmartMatchingFinder: React.FC<SmartMatchingFinderProps> = ({
               </button>
             )}
           </div>
-          <p className="text-xs sm:text-sm text-slate-500 mb-4">
+          <p className="text-xs sm:text-sm text-slate-500 mb-4 leading-relaxed">
             Descreva o que deseja — condomínio fechado no EcoPark 3, apartamento mobiliado no Três Poderes, casa ampla no Parque das Mansões ou bairro preferido.
           </p>
 
           <div className="relative flex items-center group">
-            <Search className="absolute left-4 w-5 h-5 text-slate-400 group-focus-within:text-[#C9A227] transition-colors shrink-0 pointer-events-none" />
+            <Search className="absolute left-3.5 sm:left-4 w-4 h-4 sm:w-5 sm:h-5 text-slate-400 group-focus-within:text-[#C9A227] transition-colors shrink-0 pointer-events-none" />
             <input
               type="text"
               value={profile.freeTextQuery || ''}
@@ -86,13 +86,13 @@ export const SmartMatchingFinder: React.FC<SmartMatchingFinderProps> = ({
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && onScrollToResults) onScrollToResults();
               }}
-              placeholder="Ex: Casa no EcoPark 3 ou apartamento mobiliado no Três Poderes..."
-              className="w-full pl-12 pr-28 py-3.5 rounded-xl bg-white border border-slate-300/90 text-sm sm:text-base text-[#0B1220] placeholder:text-slate-400 outline-none focus:border-[#C9A227] focus:ring-2 focus:ring-[#C9A227]/20 transition-all shadow-xs"
+              placeholder="Ex: Casa no EcoPark 3..."
+              className="w-full pl-10 sm:pl-12 pr-24 sm:pr-28 py-3 sm:py-3.5 rounded-xl bg-white border border-slate-300/90 text-base text-[#0B1220] placeholder:text-slate-400 outline-none focus:border-[#C9A227] focus:ring-2 focus:ring-[#C9A227]/20 transition-all shadow-xs"
             />
             {onScrollToResults && (
               <button
                 onClick={onScrollToResults}
-                className="btn-gold-shimmer absolute right-2 px-5 py-2.5 rounded-lg bg-gradient-to-r from-[#C9A227] via-[#DFC05B] to-[#C9A227] text-[#0B1220] text-xs font-bold uppercase tracking-wider transition-all hover:shadow-[0_4px_16px_rgba(201,162,39,0.45)]"
+                className="btn-gold-shimmer absolute right-1.5 sm:right-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-lg bg-gradient-to-r from-[#C9A227] via-[#DFC05B] to-[#C9A227] text-[#0B1220] text-xs font-bold uppercase tracking-wider transition-all hover:shadow-[0_4px_16px_rgba(201,162,39,0.45)]"
               >
                 Buscar
               </button>
@@ -119,7 +119,7 @@ export const SmartMatchingFinder: React.FC<SmartMatchingFinderProps> = ({
         </div>
 
         {/* Lower Guided Filter Band */}
-        <div className="p-5 sm:p-6 bg-[#F7F8FA]/80 space-y-4">
+        <div className="p-4 sm:p-6 bg-[#F7F8FA]/80 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200/70">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 tabular-nums">
               Curadoria guiada · <strong className="text-[#0B1220]">{totalMatches}</strong>{' '}
@@ -387,11 +387,11 @@ export const SmartMatchingFinder: React.FC<SmartMatchingFinderProps> = ({
             </AnimatePresence>
           </div>
 
-          <div className="pt-3 border-t border-slate-200/70 flex items-center justify-between gap-3">
-            <div className="text-xs text-slate-500 truncate">
+          <div className="pt-3 border-t border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+            <div className="text-[11px] sm:text-xs text-slate-500 truncate">
               {profile.preferredRegion ? `Região: ${profile.preferredRegion}` : 'EcoPark 3 · Três Poderes · Parque das Mansões · Jardim Tropical'}
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center justify-end gap-2 shrink-0">
               {activeTabStep < 4 && (
                 <button
                   onClick={() => setActiveTabStep((prev) => Math.min(4, prev + 1))}
@@ -404,9 +404,9 @@ export const SmartMatchingFinder: React.FC<SmartMatchingFinderProps> = ({
               {onScrollToResults && (
                 <button
                   onClick={onScrollToResults}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#0B1220] hover:bg-[#111B2E] text-[#EBD27B] font-bold text-xs uppercase tracking-wider transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-md bg-[#0B1220] hover:bg-[#111B2E] text-[#EBD27B] font-bold text-xs uppercase tracking-wider transition-colors whitespace-nowrap"
                 >
-                  <span>Ver resultados ({totalMatches})</span>
+                  <span>Ver ({totalMatches})</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               )}

@@ -305,7 +305,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8F9FB] text-[#0F172A] pb-20 lg:pb-16">
+    <div className="min-h-screen bg-[#F8F9FB] text-[#0F172A] pb-20 lg:pb-16 overflow-x-clip">
       {/* 1. IMMERSIVE FULL-BLEED LANDING PAGE HERO */}
       <section className="relative film-grain min-h-[64vh] lg:min-h-[72vh] flex flex-col justify-end bg-[#060B15] text-white overflow-hidden">
         <div className="absolute inset-0 z-0">
@@ -839,6 +839,12 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                     referrerPolicy="no-referrer"
                     loading="lazy"
                     decoding="async"
+                    onError={(e) => {
+                      const target = e.currentTarget;
+                      if (target.dataset.fallbackApplied) return;
+                      target.dataset.fallbackApplied = '1';
+                      target.src = LUCAS_ASSETS.avatarCircle;
+                    }}
                     className="w-full h-full object-cover object-top"
                   />
                 </div>

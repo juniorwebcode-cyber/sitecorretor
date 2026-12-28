@@ -219,11 +219,11 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenLeadModal })
   ];
 
   return (
-    <div className="min-h-screen bg-[#F7F8FA] text-[#0B1220]">
+    <div className="min-h-screen bg-[#F7F8FA] text-[#0B1220] overflow-x-clip">
       {/* 1. CINEMATIC FULL-PRESENCE PARALLAX HERO */}
       <section
         ref={heroRef}
-        className="relative film-grain pt-14 sm:pt-20 pb-20 sm:pb-24 px-4 sm:px-6 lg:px-8 bg-[#060B15] text-white overflow-hidden"
+        className="relative film-grain pt-10 sm:pt-20 pb-16 sm:pb-24 px-3.5 sm:px-6 lg:px-8 bg-[#060B15] text-white overflow-hidden"
       >
         <motion.div
           style={{ y: heroBgY, scale: heroBgScale }}
@@ -277,7 +277,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenLeadModal })
             delay={0.08}
             stagger={0.045}
             text={settings.heroTitle || 'Fala com o seu "Corretor" em Imperatriz'}
-            className="font-editorial text-4xl sm:text-6xl lg:text-[4.1rem] font-bold tracking-tight text-white leading-[1.08] text-balance max-w-4xl mx-auto"
+            className="font-editorial text-[2rem] min-[390px]:text-4xl sm:text-6xl lg:text-[4.1rem] font-bold tracking-tight text-white leading-[1.08] text-balance max-w-4xl mx-auto"
           />
 
           <motion.p
@@ -587,7 +587,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenLeadModal })
                       handleUpdateProfile({ freeTextQuery: item.city.split(' ')[0] });
                       scrollToResults();
                     }}
-                    className="relative w-full h-full flex flex-col justify-end text-left p-6 sm:p-7 cursor-pointer"
+                    className="relative w-full h-full flex flex-col justify-end text-left p-5 sm:p-7 cursor-pointer"
                   >
                     <img
                       src={item.image}
@@ -705,23 +705,29 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenLeadModal })
       )}
 
       {/* 7. EDITORIAL BROKER PROFILE — LUCAS SARMENTO */}
-      <section className="py-24 bg-[#F7F8FA]">
+      <section className="py-16 sm:py-24 bg-[#F7F8FA] overflow-x-clip">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-14 items-center">
             <CinematicReveal x={-22} y={0} className="lg:col-span-5 flex flex-col items-center">
-              <div className="relative p-4">
+              <div className="relative p-3 sm:p-4 max-w-full">
                 {/* Delicate slow-rotating brass architectural compass ring */}
                 <div
                   aria-hidden="true"
                   className="absolute inset-0 rounded-full border border-dashed border-[#C9A227]/45 animate-orbit-slow pointer-events-none"
                 />
-                <div className="relative w-64 h-64 sm:w-80 sm:h-80 rounded-full overflow-hidden border border-[#C9A227]/60 bg-[#0A1220] shadow-[0_28px_60px_-14px_rgba(6,11,21,0.38)]">
+                <div className="relative w-56 h-56 min-[390px]:w-64 min-[390px]:h-64 sm:w-80 sm:h-80 rounded-full overflow-hidden border border-[#C9A227]/60 bg-[#0A1220] shadow-[0_28px_60px_-14px_rgba(6,11,21,0.38)]">
                   <img
                     src={settings.avatarUrl || LUCAS_ASSETS.portraitClean}
                     alt={settings.brokerName || 'Lucas Sarmento — Corretor de Imóveis'}
                     referrerPolicy="no-referrer"
                     loading="lazy"
                     decoding="async"
+                    onError={(e) => {
+                      const target = e.currentTarget;
+                      if (target.dataset.fallbackApplied) return;
+                      target.dataset.fallbackApplied = '1';
+                      target.src = LUCAS_ASSETS.portraitClean;
+                    }}
                     className="w-full h-full object-cover object-top block"
                   />
                 </div>
@@ -840,7 +846,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenLeadModal })
         <CinematicReveal>
           <SpotlightSurface
             spotColor="rgba(201, 162, 39, 0.16)"
-            className="relative film-grain bg-[#060B15] bg-architectural-grid rounded-2xl p-9 sm:p-14 text-white border border-white/10 shadow-[0_32px_70px_-20px_rgba(6,11,21,0.55)] flex flex-col lg:flex-row lg:items-center justify-between gap-10"
+            className="relative film-grain bg-[#060B15] bg-architectural-grid rounded-2xl p-6 sm:p-14 text-white border border-white/10 shadow-[0_32px_70px_-20px_rgba(6,11,21,0.55)] flex flex-col lg:flex-row lg:items-center justify-between gap-8 sm:gap-10"
           >
             <div
               aria-hidden="true"

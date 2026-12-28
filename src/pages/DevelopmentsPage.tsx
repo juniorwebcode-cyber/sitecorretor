@@ -26,7 +26,7 @@ export const DevelopmentsPage: React.FC<DevelopmentsPageProps> = ({ onOpenLeadMo
   });
 
   return (
-    <div className="min-h-screen bg-[#F8F9FB] text-[#0F172A]">
+    <div className="min-h-screen bg-[#F8F9FB] text-[#0F172A] overflow-x-clip">
       {activeVideoUrl && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#070D19]/85 backdrop-blur-sm">
           <div className="relative w-full max-w-4xl bg-black rounded-xl overflow-hidden border border-[#1E293B] shadow-2xl">
@@ -43,7 +43,7 @@ export const DevelopmentsPage: React.FC<DevelopmentsPageProps> = ({ onOpenLeadMo
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-4 bg-black flex items-center justify-center min-h-[340px]">
+            <div className="p-3 sm:p-4 bg-black flex items-center justify-center min-h-[220px] sm:min-h-[340px]">
               {activeVideoUrl.match(/\.(mp4|webm|mov|ogg)($|\?)/i) ||
               activeVideoUrl.startsWith('data:video') ||
               activeVideoUrl.includes('blob.vercel-storage.com') ? (
@@ -53,7 +53,7 @@ export const DevelopmentsPage: React.FC<DevelopmentsPageProps> = ({ onOpenLeadMo
                   src={activeVideoUrl.replace('watch?v=', 'embed/')}
                   title="Tour Vídeo"
                   allowFullScreen
-                  className="w-full h-[440px] rounded"
+                  className="w-full aspect-video sm:h-[440px] rounded"
                 />
               )}
             </div>
@@ -61,7 +61,7 @@ export const DevelopmentsPage: React.FC<DevelopmentsPageProps> = ({ onOpenLeadMo
         </div>
       )}
 
-      <section className="relative film-grain bg-[#060B15] bg-architectural-grid text-white py-20 px-4 sm:px-6 lg:px-8 border-b border-[#1E293B] overflow-hidden">
+      <section className="relative film-grain bg-[#060B15] bg-architectural-grid text-white py-14 sm:py-20 px-4 sm:px-6 lg:px-8 border-b border-[#1E293B] overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[720px] h-[260px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(201,162,39,0.16),transparent_68%)]"

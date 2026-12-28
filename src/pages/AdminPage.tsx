@@ -586,7 +586,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
             <img
               src={settings.logoUrl || LUCAS_LOGO_URL}
               alt={settings.commercialName || 'Lucas Sarmento'}
-              className="h-28 w-auto object-contain mx-auto mb-3 bg-transparent"
+              onError={(e) => {
+                const target = e.currentTarget;
+                if (target.dataset.fallbackApplied) return;
+                target.dataset.fallbackApplied = '1';
+                target.src = LUCAS_LOGO_URL;
+              }}
+              className="h-24 sm:h-28 w-auto object-contain mx-auto mb-3 bg-transparent"
             />
             <h2 className="font-cinzel text-2xl font-bold text-slate-100">
               Acesso Administrativo
@@ -720,7 +726,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
           <img
             src={settings.logoUrl || LUCAS_LOGO_URL}
             alt={settings.commercialName || 'Lucas Sarmento'}
-            className="h-14 w-auto object-contain bg-transparent shrink-0"
+            onError={(e) => {
+              const target = e.currentTarget;
+              if (target.dataset.fallbackApplied) return;
+              target.dataset.fallbackApplied = '1';
+              target.src = LUCAS_LOGO_URL;
+            }}
+            className="h-12 sm:h-14 w-auto object-contain bg-transparent shrink-0"
           />
           <div>
             <span className="font-cinzel text-sm sm:text-base font-bold text-white block">

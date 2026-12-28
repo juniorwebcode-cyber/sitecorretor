@@ -1,4 +1,6 @@
-const LUCAS_LOGO_ASSET = '/lucas-logo-oficial.png';
+import lucasLogoOficial from '../assets/lucas/lucas-logo-oficial.png';
+
+const LUCAS_LOGO_ASSET = lucasLogoOficial;
 
 /**
  * High-precision watermark & visually-lossless compression engine.

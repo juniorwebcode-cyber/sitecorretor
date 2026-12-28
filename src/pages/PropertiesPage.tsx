@@ -95,8 +95,8 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({ navigate, onOpen
   ];
 
   return (
-    <div className="min-h-screen bg-[#F7F8FA] text-[#0B1220]">
-      <section className="relative film-grain bg-[#060B15] bg-architectural-grid text-white py-20 px-4 sm:px-6 lg:px-8 border-b border-[#1E293B] overflow-hidden">
+    <div className="min-h-screen bg-[#F7F8FA] text-[#0B1220] overflow-x-clip">
+      <section className="relative film-grain bg-[#060B15] bg-architectural-grid text-white py-14 sm:py-20 px-4 sm:px-6 lg:px-8 border-b border-[#1E293B] overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-10 left-1/4 w-[680px] h-[260px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(201,162,39,0.16),transparent_68%)]"
@@ -133,7 +133,7 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({ navigate, onOpen
                   setSearchTerm(e.target.value);
                   handleUpdateProfile({ freeTextQuery: e.target.value });
                 }}
-                className="w-full pl-10 pr-20 py-3 rounded-lg bg-[#F8F9FB] border border-slate-300 text-sm text-[#0F172A] placeholder:text-slate-400 outline-none focus:border-[#0B1220]"
+                className="w-full pl-10 pr-20 py-3 rounded-lg bg-[#F8F9FB] border border-slate-300 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 outline-none focus:border-[#0B1220]"
               />
               {searchTerm && (
                 <button

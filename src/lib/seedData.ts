@@ -1,28 +1,28 @@
 import { Property, Development, LandingPage, SiteSettings } from '../types';
+import lucasLogoOficial from '../assets/lucas/lucas-logo-oficial.png';
+import lucasAvatarCircle from '../assets/lucas/lucas_avatar_circle.png';
+import lucasPortraitClean from '../assets/lucas/lucas_portrait_clean.jpg';
+import lucasHousePergola from '../assets/lucas/lucas_house_pergola.jpg';
+import lucasHouseWoodGarage from '../assets/lucas/lucas_house_wood_garage.jpg';
+import lucasLivingModern from '../assets/lucas/lucas_living_modern.jpg';
+import lucasHouseWideInterior from '../assets/lucas/lucas_house_wide_interior.jpg';
+import lucasEcopark3Ext from '../assets/lucas/lucas_ecopark3_ext.jpg';
+import lucasEcopark3Patio from '../assets/lucas/lucas_ecopark3_patio.jpg';
+import lucasAptTresPoderes from '../assets/lucas/lucas_apt_tres_poderes.jpg';
+import lucasAptSofa from '../assets/lucas/lucas_apt_sofa.jpg';
+import lucasTresPoderesView from '../assets/lucas/lucas_tres_poderes_view.jpg';
+import lucasParqueMansoes from '../assets/lucas/lucas_parque_mansoes.jpg';
 
 export const LUCAS_INSTAGRAM_URL =
   'https://www.instagram.com/lucassarmento_corretor?knvt=MWZ6bTFjdW55Y24xeA==';
 
 export const LUCAS_BIO_LINK = 'https://bit.ly/Lucassarmentocorretor';
 
-export const LUCAS_LOGO_URL = '/lucas-logo-oficial.png';
-
 /**
- * Stable, unhashed public asset paths copied verbatim to dist/ on every Vite/Vercel build.
- * Guarantees 100% consistent image URLs across AI Studio, Vercel deploys, Firestore, and localStorage.
+ * Bundled official transparent white PNG logo (guaranteed to appear identically on Vercel and locally).
+ * Also mirrored at /lucas-logo-oficial.png in public/ for external/legacy references.
  */
-const lucasAvatarCircle = '/images/lucas/lucas_avatar_circle.png';
-const lucasPortraitClean = '/images/lucas/lucas_portrait_clean.jpg';
-const lucasHousePergola = '/images/lucas/lucas_house_pergola.jpg';
-const lucasHouseWoodGarage = '/images/lucas/lucas_house_wood_garage.jpg';
-const lucasLivingModern = '/images/lucas/lucas_living_modern.jpg';
-const lucasHouseWideInterior = '/images/lucas/lucas_house_wide_interior.jpg';
-const lucasEcopark3Ext = '/images/lucas/lucas_ecopark3_ext.jpg';
-const lucasEcopark3Patio = '/images/lucas/lucas_ecopark3_patio.jpg';
-const lucasAptTresPoderes = '/images/lucas/lucas_apt_tres_poderes.jpg';
-const lucasAptSofa = '/images/lucas/lucas_apt_sofa.jpg';
-const lucasTresPoderesView = '/images/lucas/lucas_tres_poderes_view.jpg';
-const lucasParqueMansoes = '/images/lucas/lucas_parque_mansoes.jpg';
+export const LUCAS_LOGO_URL = lucasLogoOficial;
 
 export const LUCAS_ASSETS = {
   logo: LUCAS_LOGO_URL,
@@ -41,6 +41,7 @@ export const LUCAS_ASSETS = {
 };
 
 const KNOWN_LUCAS_FILES: Record<string, string> = {
+  'lucas-logo-oficial': lucasLogoOficial,
   lucas_avatar_circle: lucasAvatarCircle,
   lucas_portrait_clean: lucasPortraitClean,
   lucas_house_pergola: lucasHousePergola,
@@ -56,8 +57,9 @@ const KNOWN_LUCAS_FILES: Record<string, string> = {
 };
 
 /**
- * Normalizes stale Vite-hashed local URLs or legacy broker local paths to permanent /images/lucas/* URLs.
- * Never alters external HTTPS URLs (such as Vercel Blob uploads) or data URIs.
+ * Normalizes stale preview hosts (ais-dev, ais-pre, run.app, localhost), hotlink-blocked postimg links,
+ * unhashed /images/lucas/* paths, and legacy broker paths to Vite-bundled assets that always load on Vercel.
+ * Leaves valid external CDN URLs (e.g. Vercel Blob Storage) and data URIs untouched.
  */
 export function normalizeLucasAssetUrl(
   url: string | undefined | null,
@@ -65,23 +67,53 @@ export function normalizeLucasAssetUrl(
 ): string {
   const trimmed = (url || '').trim();
   if (!trimmed) return fallback;
-  if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('data:')) {
+
+  if (trimmed.startsWith('data:') || trimmed.startsWith('blob:')) {
     return trimmed;
   }
-  if (trimmed.startsWith('/images/lucas/') || trimmed === LUCAS_LOGO_URL) {
+
+  const lower = trimmed.toLowerCase();
+
+  // Always preserve real Vercel Blob Storage uploads verbatim
+  if (lower.includes('blob.vercel-storage.com')) {
     return trimmed;
   }
-  if (trimmed.includes('dan-logo') || trimmed.includes('goldville_logo') || trimmed.includes('lucas-logo.svg')) {
+
+  if (
+    lower.includes('dan-logo') ||
+    lower.includes('goldville_logo') ||
+    lower.includes('lucas-logo.svg') ||
+    lower.includes('lucas-logo-oficial') ||
+    lower.includes('postimg.cc')
+  ) {
     return LUCAS_LOGO_URL;
   }
-  for (const [key, permanentPath] of Object.entries(KNOWN_LUCAS_FILES)) {
-    if (trimmed.includes(key)) {
-      return permanentPath;
+
+  for (const [key, bundledAsset] of Object.entries(KNOWN_LUCAS_FILES)) {
+    if (lower.includes(key)) {
+      return bundledAsset;
     }
   }
+
+  // Never trust temporary AI Studio preview URLs or localhost URLs saved in Firestore — they fail on Vercel.
+  if (
+    lower.includes('ais-dev-') ||
+    lower.includes('ais-pre-') ||
+    lower.includes('.run.app') ||
+    lower.includes('://localhost') ||
+    lower.includes('://127.0.0.1')
+  ) {
+    return fallback;
+  }
+
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+    return trimmed;
+  }
+
   if (
     trimmed.startsWith('/assets/') ||
     trimmed.startsWith('/images/dan/') ||
+    trimmed.startsWith('/images/lucas/') ||
     trimmed.includes('/src/assets/') ||
     trimmed.includes('dan_') ||
     trimmed.includes('broker_edson') ||
@@ -92,6 +124,7 @@ export function normalizeLucasAssetUrl(
   ) {
     return fallback;
   }
+
   return trimmed;
 }
 
