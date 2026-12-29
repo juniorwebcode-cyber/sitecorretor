@@ -158,6 +158,28 @@
       },
       "required": ["id", "brokerName", "commercialName"]
     },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Full-site editable sections (navbar, search box, marquee, stats, regions, developments, broker profile, financing, final CTA, footer, and internal pages) stored at settings/siteContent",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "navbar": { "type": "object" },
+        "searchBox": { "type": "object" },
+        "marqueeItems": { "type": "array" },
+        "stats": { "type": "array" },
+        "portfolioSection": { "type": "object" },
+        "regionsSection": { "type": "object" },
+        "developmentsSection": { "type": "object" },
+        "brokerSection": { "type": "object" },
+        "financingSection": { "type": "object" },
+        "finalCta": { "type": "object" },
+        "footer": { "type": "object" },
+        "pages": { "type": "object" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id"]
+    },
     "AdminUser": {
       "title": "AdminUser",
       "description": "Administrative account records",
