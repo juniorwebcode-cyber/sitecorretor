@@ -16,7 +16,8 @@ interface AboutPageProps {
 }
 
 export const AboutPage: React.FC<AboutPageProps> = ({ navigate }) => {
-  const { settings } = useSettings();
+  const { settings, siteContent } = useSettings();
+  const ap = siteContent.pages.about;
 
   const cleanWhatsapp = (settings.whatsapp || '5599982000708').replace(/\D/g, '');
   const directWhatsappUrl = `https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(
@@ -33,16 +34,17 @@ export const AboutPage: React.FC<AboutPageProps> = ({ navigate }) => {
         />
         <div className="max-w-4xl mx-auto text-center space-y-3 relative z-10">
           <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#D4AF37] block">
-            Corretor de Imóveis · {settings.creci || 'CRECI-MA 8.354'}
+            {ap.eyebrow}
           </span>
           <EditorialTextReveal
+            key={`about-title-${ap.title}`}
             as="h1"
             immediate
-            text={`Sobre ${settings.brokerName || 'Lucas Sarmento'}`}
+            text={ap.title}
             className="font-editorial text-3xl sm:text-5xl font-bold text-white tracking-tight"
           />
           <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
-            Aluguel • Venda • Compra • Administração em Imperatriz - MA. Fala com o seu &quot;Corretor&quot;.
+            {ap.subtitle}
           </p>
         </div>
       </section>
@@ -79,17 +81,17 @@ export const AboutPage: React.FC<AboutPageProps> = ({ navigate }) => {
                 {settings.creci || 'CRECI-MA 8.354'} · @lucassarmento_corretor
               </span>
               <span className="text-[11px] text-[#9A7A12] font-medium block mt-1 tabular-nums">
-                475 posts · 1.710 seguidores · 167 seguindo
+                {ap.socialMetrics}
               </span>
               <span className="text-[11px] text-slate-500 block mt-0.5">
-                Imperatriz - MA
+                {ap.cityLabel}
               </span>
             </div>
           </div>
 
           <div className="md:col-span-7 space-y-5">
             <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#0B1220]">
-              Fala com o seu &quot;Corretor&quot; em Imperatriz - MA
+              {ap.cardTitle}
             </h2>
             <p className="text-sm sm:text-base text-slate-700 leading-relaxed">{settings.bio}</p>
             <p className="text-sm text-slate-600 leading-relaxed">{settings.aboutExperience}</p>
@@ -147,33 +149,23 @@ export const AboutPage: React.FC<AboutPageProps> = ({ navigate }) => {
         </CinematicReveal>
 
         <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-6" stagger={0.08}>
-          <StaggerItem>
-            <SpotlightSurface className="bg-white rounded-xl border border-slate-200 hover:border-[#C9A227]/65 p-7 space-y-2.5 h-full transition-colors">
-              <Shield className="w-6 h-6 text-[#C9A227] relative z-10" />
-              <h3 className="font-editorial text-xl font-bold text-[#0B1220] relative z-10">Compra e Venda</h3>
-              <p className="text-xs text-slate-600 leading-relaxed relative z-10">
-                Curadoria de casas em condomínio fechado, apartamentos mobiliados e oportunidades reais em Imperatriz - MA.
-              </p>
-            </SpotlightSurface>
-          </StaggerItem>
-          <StaggerItem>
-            <SpotlightSurface className="bg-white rounded-xl border border-slate-200 hover:border-[#C9A227]/65 p-7 space-y-2.5 h-full transition-colors">
-              <Award className="w-6 h-6 text-[#C9A227] relative z-10" />
-              <h3 className="font-editorial text-xl font-bold text-[#0B1220] relative z-10">Aluguel e Administração</h3>
-              <p className="text-xs text-slate-600 leading-relaxed relative z-10">
-                Acompanhamento completo na locação e administração de imóveis com segurança e transparência.
-              </p>
-            </SpotlightSurface>
-          </StaggerItem>
-          <StaggerItem>
-            <SpotlightSurface className="bg-white rounded-xl border border-slate-200 hover:border-[#C9A227]/65 p-7 space-y-2.5 h-full transition-colors">
-              <Users className="w-6 h-6 text-[#C9A227] relative z-10" />
-              <h3 className="font-editorial text-xl font-bold text-[#0B1220] relative z-10">Atendimento Direto</h3>
-              <p className="text-xs text-slate-600 leading-relaxed relative z-10">
-                Fale diretamente com Lucas Sarmento ({settings.creci || 'CRECI-MA 8.354'}) pelo WhatsApp ou Instagram.
-              </p>
-            </SpotlightSurface>
-          </StaggerItem>
+          {ap.pillars.map((pillar, idx) => {
+            const icons = [Shield, Award, Users];
+            const Icon = icons[idx % icons.length];
+            return (
+              <StaggerItem key={`${pillar.title}-${idx}`}>
+                <SpotlightSurface className="bg-white rounded-xl border border-slate-200 hover:border-[#C9A227]/65 p-7 space-y-2.5 h-full transition-colors">
+                  <Icon className="w-6 h-6 text-[#C9A227] relative z-10" />
+                  <h3 className="font-editorial text-xl font-bold text-[#0B1220] relative z-10">
+                    {pillar.title}
+                  </h3>
+                  <p className="text-xs text-slate-600 leading-relaxed relative z-10">
+                    {pillar.desc}
+                  </p>
+                </SpotlightSurface>
+              </StaggerItem>
+            );
+          })}
         </StaggerGrid>
       </div>
     </div>

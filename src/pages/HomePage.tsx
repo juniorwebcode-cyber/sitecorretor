@@ -46,7 +46,7 @@ interface HomePageProps {
 }
 
 export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenLeadModal }) => {
-  const { settings, properties, developments } = useSettings();
+  const { settings, siteContent, properties, developments } = useSettings();
 
   const [profile, setProfile] = useState<ClientProfile>({});
   const [showTechnicalFilters, setShowTechnicalFilters] = useState<boolean>(false);
@@ -162,61 +162,8 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenLeadModal })
   )}`;
   const instagramUrl = settings.instagramUrl || LUCAS_INSTAGRAM_URL;
 
-  const marqueeItems = [
-    'Imperatriz - MA',
-    'Condomínio EcoPark 3',
-    'Três Poderes',
-    'Aluguel • Venda • Compra • Administração',
-    'Parque das Mansões',
-    'CRECI-MA 8.354',
-    'Ed. Exclusive',
-    'Jardim Tropical',
-    'Ed. River Side',
-  ];
-
-  // Asymmetric Bento Showcase of verified Imperatriz - MA neighborhoods
-  const operatingRegions = [
-    {
-      city: 'EcoPark 3',
-      kicker: 'Condomínio Fechado',
-      detail: 'Casas espaçosas com 4 quartos, suítes e segurança 24 horas para sua família.',
-      image: LUCAS_ASSETS.ecopark3Ext,
-      span: 'lg:col-span-7',
-      height: 'min-h-[260px] sm:min-h-[300px]',
-    },
-    {
-      city: 'Três Poderes',
-      kicker: 'Ed. Exclusive',
-      detail: 'Apartamentos mobiliados porteira fechada, prontos para morar ou investir.',
-      image: LUCAS_ASSETS.aptTresPoderes,
-      span: 'lg:col-span-5',
-      height: 'min-h-[260px] sm:min-h-[300px]',
-    },
-    {
-      city: 'Parque das Mansões',
-      kicker: 'Amplo Espaço',
-      detail: 'Residências espaçosas — opções com facilidade de aceitar carro e lote.',
-      image: LUCAS_ASSETS.parqueMansoes,
-      span: 'lg:col-span-5',
-      height: 'min-h-[230px] sm:min-h-[260px]',
-    },
-    {
-      city: 'Jardim Tropical',
-      kicker: 'Residencial',
-      detail: 'Casas soltas dos 2 lados em bairro tranquilo e valorizado em Imperatriz.',
-      image: LUCAS_ASSETS.houseWoodGarage,
-      span: 'lg:col-span-4',
-      height: 'min-h-[230px] sm:min-h-[260px]',
-    },
-    {
-      city: 'Ed. River Side',
-      kicker: 'Locação Prática',
-      detail: 'Unidades ideais para solteiros, casais e estudantes com ótima localização.',
-      image: LUCAS_ASSETS.aptSofa,
-      span: 'lg:col-span-3',
-      height: 'min-h-[230px] sm:min-h-[260px]',
-    },
-  ];
+  const marqueeItems = siteContent.marqueeItems;
+  const operatingRegions = siteContent.regionsSection.cards;
 
   return (
     <div className="min-h-screen bg-[#F7F8FA] text-[#0B1220] overflow-x-clip">
@@ -262,33 +209,59 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenLeadModal })
           style={{ y: heroTextY, opacity: heroTextOpacity }}
           className="max-w-5xl mx-auto relative z-10 text-center space-y-6 mb-12 will-change-transform"
         >
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: MOTION_EASE }}
-            className="text-xs sm:text-[13px] uppercase tracking-[0.26em] text-[#EBD27B] font-semibold"
-          >
-            {settings.commercialName || 'Lucas Sarmento'} · Corretor de Imóveis · {settings.creci || 'CRECI-MA 8.354'}
-          </motion.p>
+          {(() => {
+            const heroBadgeText =
+              typeof settings.heroBadge === 'string'
+                ? settings.heroBadge.trim()
+                : `${settings.commercialName || 'Lucas Sarmento'} · Corretor de Imóveis · ${settings.creci || 'CRECI-MA 8.354'}`;
+            return heroBadgeText ? (
+              <motion.p
+                key={`badge-${heroBadgeText}`}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, ease: MOTION_EASE }}
+                className="text-xs sm:text-[13px] uppercase tracking-[0.26em] text-[#EBD27B] font-semibold"
+              >
+                {heroBadgeText}
+              </motion.p>
+            ) : null;
+          })()}
 
-          <EditorialTextReveal
-            as="h1"
-            immediate
-            delay={0.08}
-            stagger={0.045}
-            text={settings.heroTitle || 'Fala com o seu "Corretor" em Imperatriz'}
-            className="font-editorial text-[2rem] min-[390px]:text-4xl sm:text-6xl lg:text-[4.1rem] font-bold tracking-tight text-white leading-[1.08] text-balance max-w-4xl mx-auto"
-          />
+          {(() => {
+            const heroTitleText =
+              typeof settings.heroTitle === 'string' && settings.heroTitle.trim().length > 0
+                ? settings.heroTitle
+                : 'Fala com o seu "Corretor" em Imperatriz';
+            return (
+              <EditorialTextReveal
+                key={`title-${heroTitleText}`}
+                as="h1"
+                immediate
+                delay={0.08}
+                stagger={0.045}
+                text={heroTitleText}
+                className="font-editorial text-[2rem] min-[390px]:text-4xl sm:text-6xl lg:text-[4.1rem] font-bold tracking-tight text-white leading-[1.08] text-balance max-w-4xl mx-auto"
+              />
+            );
+          })()}
 
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.72, delay: 0.24, ease: MOTION_EASE }}
-            className="text-sm sm:text-lg text-slate-200 max-w-2xl mx-auto leading-relaxed font-light"
-          >
-            {settings.heroSubtitle ||
-              'Aluguel • Venda • Compra • Administração — casas em condomínio fechado, apartamentos mobiliados e oportunidades reais nos melhores bairros de Imperatriz - MA.'}
-          </motion.p>
+          {(() => {
+            const heroSubtitleText =
+              typeof settings.heroSubtitle === 'string'
+                ? settings.heroSubtitle
+                : 'Aluguel • Venda • Compra • Administração — casas em condomínio fechado, apartamentos mobiliados e oportunidades reais nos melhores bairros de Imperatriz - MA.';
+            return heroSubtitleText.trim().length > 0 ? (
+              <motion.p
+                key={`subtitle-${heroSubtitleText}`}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.72, delay: 0.24, ease: MOTION_EASE }}
+                className="text-sm sm:text-lg text-slate-200 max-w-2xl mx-auto leading-relaxed font-light whitespace-pre-line"
+              >
+                {heroSubtitleText}
+              </motion.p>
+            ) : null;
+          })()}
 
           {/* Editorial slide reel controls with live progress bars */}
           {heroSlides.length > 1 && (
@@ -389,38 +362,26 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenLeadModal })
             className="grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-0 lg:divide-x lg:divide-slate-200 text-center"
             stagger={0.07}
           >
-            <StaggerItem className="px-4">
-              <span className="font-editorial text-3xl sm:text-5xl font-bold text-[#0B1220] block tabular-nums tracking-tight">
-                8.354
-              </span>
-              <span className="text-[11px] uppercase tracking-[0.2em] text-[#9A7A12] font-semibold mt-2 block">
-                CRECI-MA Oficial
-              </span>
-            </StaggerItem>
-            <StaggerItem className="px-4">
-              <span className="font-editorial text-3xl sm:text-5xl font-bold text-[#0B1220] block tabular-nums tracking-tight">
-                <NumberTicker value={475} />
-              </span>
-              <span className="text-[11px] uppercase tracking-[0.2em] text-slate-500 font-semibold mt-2 block">
-                Publicações @lucassarmento_corretor
-              </span>
-            </StaggerItem>
-            <StaggerItem className="px-4">
-              <span className="font-editorial text-3xl sm:text-5xl font-bold text-[#0B1220] block tabular-nums tracking-tight">
-                1.710
-              </span>
-              <span className="text-[11px] uppercase tracking-[0.2em] text-slate-500 font-semibold mt-2 block">
-                Seguidores no Instagram
-              </span>
-            </StaggerItem>
-            <StaggerItem className="px-4">
-              <span className="font-editorial text-3xl sm:text-5xl font-bold text-[#0B1220] block tabular-nums tracking-tight">
-                <NumberTicker value={properties.length > 0 ? properties.length : 3} />
-              </span>
-              <span className="text-[11px] uppercase tracking-[0.2em] text-slate-500 font-semibold mt-2 block">
-                Imóveis em Destaque
-              </span>
-            </StaggerItem>
+            {siteContent.stats.slice(0, 4).map((stat, idx) => (
+              <StaggerItem key={`stat-${idx}`} className="px-4">
+                <span className="font-editorial text-3xl sm:text-5xl font-bold text-[#0B1220] block tabular-nums tracking-tight">
+                  {stat.useLivePropertyCount ? (
+                    <NumberTicker value={properties.length > 0 ? properties.length : 3} />
+                  ) : /^\d+$/.test(stat.value.trim()) ? (
+                    <NumberTicker value={Number(stat.value.trim())} />
+                  ) : (
+                    stat.value
+                  )}
+                </span>
+                <span
+                  className={`text-[11px] uppercase tracking-[0.2em] font-semibold mt-2 block ${
+                    idx === 0 ? 'text-[#9A7A12]' : 'text-slate-500'
+                  }`}
+                >
+                  {stat.label}
+                </span>
+              </StaggerItem>
+            ))}
           </StaggerGrid>
         </div>
       </section>
@@ -429,11 +390,13 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenLeadModal })
       <section ref={resultsRef} className="relative py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto scroll-mt-20">
         <CinematicReveal className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-7 mb-12 border-b border-slate-200">
           <div className="space-y-2 max-w-2xl">
-            <span className="text-xs font-semibold uppercase tracking-[0.22em] text-[#9A7A12] block">
-              Portfólio Selecionado · Imperatriz - MA
-            </span>
+            {siteContent.portfolioSection.eyebrow && (
+              <span className="text-xs font-semibold uppercase tracking-[0.22em] text-[#9A7A12] block">
+                {siteContent.portfolioSection.eyebrow}
+              </span>
+            )}
             <h2 className="font-editorial text-2xl sm:text-4xl lg:text-[2.6rem] font-bold text-[#0B1220] leading-[1.12] text-balance">
-              {personalizedSummary}
+              {siteContent.portfolioSection.titleOverride.trim() || personalizedSummary}
             </h2>
             <p className="text-sm text-slate-500 tabular-nums">
               {displayProperties.length}{' '}
@@ -453,7 +416,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenLeadModal })
               onClick={() => navigate('/imoveis')}
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-md bg-[#0B1220] hover:bg-[#111B2E] text-white text-xs font-semibold transition-colors"
             >
-              <span>Ver catálogo</span>
+              <span>{siteContent.portfolioSection.catalogButtonLabel}</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#EBD27B]" />
             </button>
           </div>
@@ -540,16 +503,16 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenLeadModal })
           <div className="bg-white rounded-xl border border-slate-200 p-12 text-center max-w-lg mx-auto space-y-4">
             <Home className="w-10 h-10 text-slate-400 mx-auto" />
             <h3 className="font-editorial text-xl font-bold text-[#0B1220]">
-              Nenhuma opção corresponde aos filtros atuais
+              {siteContent.portfolioSection.emptyTitle}
             </h3>
             <p className="text-sm text-slate-600">
-              Restaure os filtros ou fale diretamente com Lucas Sarmento para uma seleção sob medida.
+              {siteContent.portfolioSection.emptyDescription}
             </p>
             <button
               onClick={handleResetProfile}
               className="px-5 py-2.5 rounded-md bg-[#0B1220] text-[#EBD27B] font-semibold text-xs uppercase tracking-wider"
             >
-              Ver todo o portfólio
+              {siteContent.portfolioSection.emptyButtonLabel}
             </button>
           </div>
         )}
@@ -562,24 +525,28 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenLeadModal })
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <CinematicReveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
             <div className="max-w-2xl space-y-2">
-              <span className="text-xs font-semibold uppercase tracking-[0.22em] text-[#9A7A12] block">
-                Mapa de Atuação · Imperatriz - MA
-              </span>
+              {siteContent.regionsSection.eyebrow && (
+                <span className="text-xs font-semibold uppercase tracking-[0.22em] text-[#9A7A12] block">
+                  {siteContent.regionsSection.eyebrow}
+                </span>
+              )}
               <h2 className="font-editorial text-3xl sm:text-4xl lg:text-[2.6rem] font-bold text-[#0B1220] leading-[1.12] text-balance">
-                Os endereços mais procurados da cidade
+                {siteContent.regionsSection.title}
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-slate-500 max-w-sm">
-              Clique em qualquer região para filtrar imediatamente as oportunidades selecionadas por Lucas Sarmento.
-            </p>
+            {siteContent.regionsSection.description && (
+              <p className="text-xs sm:text-sm text-slate-500 max-w-sm">
+                {siteContent.regionsSection.description}
+              </p>
+            )}
           </CinematicReveal>
 
           <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5" stagger={0.07}>
             {operatingRegions.map((item) => (
-              <StaggerItem key={item.city} className={`${item.span}`}>
+              <StaggerItem key={item.id || item.city} className={`${item.span || 'lg:col-span-4'}`}>
                 <SpotlightSurface
                   spotColor="rgba(235, 210, 123, 0.22)"
-                  className={`group relative rounded-2xl overflow-hidden bg-[#060B15] ${item.height} h-full border border-slate-200/60 hover:border-[#C9A227]/80 transition-all duration-500 shadow-sm hover:shadow-[0_24px_50px_-14px_rgba(6,11,21,0.38)]`}
+                  className={`group relative rounded-2xl overflow-hidden bg-[#060B15] ${item.height || 'min-h-[240px] sm:min-h-[260px]'} h-full border border-slate-200/60 hover:border-[#C9A227]/80 transition-all duration-500 shadow-sm hover:shadow-[0_24px_50px_-14px_rgba(6,11,21,0.38)]`}
                 >
                   <button
                     type="button"
@@ -633,18 +600,20 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenLeadModal })
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <CinematicReveal className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-4">
               <div>
-                <span className="text-[#EBD27B] text-xs uppercase tracking-[0.22em] font-semibold block mb-2">
-                  Seleção em Imperatriz - MA
-                </span>
+                {siteContent.developmentsSection.eyebrow && (
+                  <span className="text-[#EBD27B] text-xs uppercase tracking-[0.22em] font-semibold block mb-2">
+                    {siteContent.developmentsSection.eyebrow}
+                  </span>
+                )}
                 <h2 className="font-editorial text-3xl sm:text-4xl lg:text-[2.7rem] font-bold text-white leading-tight">
-                  Empreendimentos em Destaque
+                  {siteContent.developmentsSection.title}
                 </h2>
               </div>
               <button
                 onClick={() => navigate('/lancamentos')}
                 className="hairline-glide inline-flex items-center gap-2 text-[#EBD27B] hover:text-white text-sm font-semibold self-start md:self-auto transition-colors"
               >
-                <span>Ver todos</span>
+                <span>{siteContent.developmentsSection.viewAllLabel}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </CinematicReveal>
@@ -692,7 +661,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenLeadModal })
                           onClick={() => onOpenLeadModal(undefined, 'visita')}
                           className="btn-gold-shimmer px-5 py-3 rounded-md bg-gradient-to-r from-[#C9A227] via-[#DFC05B] to-[#C9A227] text-[#0B1220] font-bold text-xs uppercase tracking-wider transition-all hover:shadow-[0_6px_22px_-4px_rgba(201,162,39,0.5)]"
                         >
-                          Solicitar apresentação
+                          <span>{siteContent.developmentsSection.ctaLabel}</span>
                         </button>
                       </div>
                     </div>
@@ -740,52 +709,34 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenLeadModal })
                   {settings.creci || 'CRECI-MA 8.354'} · Imperatriz - MA
                 </span>
                 <span className="text-xs text-slate-500 block">
-                  Fala com o seu &quot;Corretor&quot; · @lucassarmento_corretor
+                  {siteContent.brokerSection.portraitCaption}
                 </span>
               </div>
             </CinematicReveal>
 
             <CinematicReveal delay={0.1} className="lg:col-span-7 space-y-7">
               <div className="space-y-2">
-                <span className="text-xs font-semibold uppercase tracking-[0.22em] text-[#9A7A12] block">
-                  {settings.brokerName || 'Lucas Sarmento'} · {settings.creci || 'CRECI-MA 8.354'}
-                </span>
+                {siteContent.brokerSection.eyebrow && (
+                  <span className="text-xs font-semibold uppercase tracking-[0.22em] text-[#9A7A12] block">
+                    {siteContent.brokerSection.eyebrow}
+                  </span>
+                )}
                 <h2 className="font-editorial text-3xl sm:text-5xl font-bold text-[#0B1220] leading-[1.1] text-balance">
-                  Atendimento completo em Imperatriz - MA
+                  {siteContent.brokerSection.title}
                 </h2>
               </div>
 
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
-                {settings.aboutExperience}
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl whitespace-pre-line">
+                {siteContent.brokerSection.description.trim() || settings.aboutExperience}
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                {[
-                  {
-                    icon: ShieldCheck,
-                    title: 'Aluguel e Administração',
-                    desc: 'Gestão transparente para proprietários e inquilinos em Imperatriz.',
-                  },
-                  {
-                    icon: Award,
-                    title: 'Compra e Venda',
-                    desc: 'Casas em condomínio fechado, apartamentos mobiliados e permutas.',
-                  },
-                  {
-                    icon: Users,
-                    title: 'Atendimento Direto',
-                    desc: 'Fale diretamente com @lucassarmento_corretor sem burocracia.',
-                  },
-                  {
-                    icon: TrendingUp,
-                    title: 'Bairros Estratégicos',
-                    desc: 'EcoPark 3, Três Poderes, Parque das Mansões e Jardim Tropical.',
-                  },
-                ].map((pillar) => {
-                  const Icon = pillar.icon;
+                {siteContent.brokerSection.pillars.map((pillar, idx) => {
+                  const pillarIcons = [ShieldCheck, Award, Users, TrendingUp];
+                  const Icon = pillarIcons[idx % pillarIcons.length];
                   return (
                     <SpotlightSurface
-                      key={pillar.title}
+                      key={`${pillar.title}-${idx}`}
                       spotColor="rgba(201, 162, 39, 0.1)"
                       className="flex items-start gap-3.5 p-5 rounded-xl bg-white border border-slate-200 hover:border-[#C9A227]/65 transition-all duration-300"
                     >
@@ -808,7 +759,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenLeadModal })
                     className="btn-gold-shimmer inline-flex items-center gap-2 bg-gradient-to-r from-[#C9A227] via-[#DFC05B] to-[#C9A227] text-[#0B1220] font-bold px-6 py-3.5 rounded-md text-xs uppercase tracking-wider transition-all hover:shadow-[0_8px_24px_-6px_rgba(201,162,39,0.55)]"
                   >
                     <MessageCircle className="w-4 h-4" />
-                    <span>WhatsApp (99) 98200-0708</span>
+                    <span>{siteContent.brokerSection.whatsappButtonLabel}</span>
                   </a>
                 </MagneticCta>
                 <a
@@ -818,13 +769,13 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenLeadModal })
                   className="inline-flex items-center gap-2 bg-white hover:bg-slate-100 border border-slate-300 text-[#0B1220] font-semibold px-5 py-3.5 rounded-md text-xs uppercase tracking-wider transition-colors"
                 >
                   <Instagram className="w-4 h-4" />
-                  <span>@lucassarmento_corretor</span>
+                  <span>{siteContent.brokerSection.instagramButtonLabel}</span>
                 </a>
                 <button
                   onClick={() => navigate('/sobre')}
                   className="hairline-glide px-4 py-3 text-[#0B1220] hover:text-[#9A7A12] text-xs uppercase tracking-wider font-semibold transition-colors"
                 >
-                  Conhecer mais →
+                  {siteContent.brokerSection.moreLinkLabel}
                 </button>
               </div>
             </CinematicReveal>
@@ -853,27 +804,34 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenLeadModal })
               className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[radial-gradient(circle,rgba(201,162,39,0.2),transparent_68%)]"
             />
             <div className="relative z-10 space-y-3.5 max-w-2xl">
-              <span className="text-xs font-semibold uppercase tracking-[0.22em] text-[#EBD27B] block">
-                Imperatriz - MA · {settings.creci || 'CRECI-MA 8.354'}
-              </span>
+              {siteContent.finalCta.eyebrow && (
+                <span className="text-xs font-semibold uppercase tracking-[0.22em] text-[#EBD27B] block">
+                  {siteContent.finalCta.eyebrow}
+                </span>
+              )}
               <h3 className="font-editorial text-3xl sm:text-5xl font-bold leading-[1.1] text-balance">
-                Fala com o seu <span className="text-gold-gradient">&quot;Corretor&quot;</span>
+                {siteContent.finalCta.titlePrefix}{' '}
+                {siteContent.finalCta.titleHighlight && (
+                  <span className="text-gold-gradient">{siteContent.finalCta.titleHighlight}</span>
+                )}
               </h3>
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                Aluguel • Venda • Compra • Administração em Imperatriz - MA. Atendimento ágil diretamente com Lucas Sarmento.
-              </p>
+              {siteContent.finalCta.subtitle && (
+                <p className="text-sm sm:text-base text-slate-300 leading-relaxed whitespace-pre-line">
+                  {siteContent.finalCta.subtitle}
+                </p>
+              )}
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-300 pt-2 tabular-nums">
                 <span className="inline-flex items-center gap-1.5">
                   <Phone className="w-3.5 h-3.5 text-[#EBD27B]" />
-                  (99) 98200-0708
+                  {siteContent.finalCta.phoneDisplay}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <ExternalLink className="w-3.5 h-3.5 text-[#EBD27B]" />
-                  bit.ly/Lucassarmentocorretor
+                  {siteContent.finalCta.linkLabel}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-[#EBD27B]" />
-                  Imperatriz - MA
+                  {siteContent.finalCta.locationLabel}
                 </span>
               </div>
             </div>
@@ -881,20 +839,20 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenLeadModal })
             <div className="relative z-10 flex flex-wrap gap-3 shrink-0">
               <MagneticCta>
                 <a
-                  href={LUCAS_BIO_LINK}
+                  href={siteContent.finalCta.linkUrl || LUCAS_BIO_LINK}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-gold-shimmer inline-flex items-center gap-2 bg-gradient-to-r from-[#C9A227] via-[#DFC05B] to-[#C9A227] text-[#0B1220] font-bold px-7 py-4 rounded-md text-xs uppercase tracking-wider transition-all hover:shadow-[0_10px_28px_-6px_rgba(201,162,39,0.55)]"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  <span>Chamar no WhatsApp</span>
+                  <span>{siteContent.finalCta.primaryButtonLabel}</span>
                 </a>
               </MagneticCta>
               <button
                 onClick={() => navigate('/contato')}
                 className="px-6 py-4 rounded-md border border-white/20 bg-white/5 hover:bg-white/15 text-white text-xs uppercase tracking-wider font-semibold transition-colors"
               >
-                Ver contatos
+                {siteContent.finalCta.secondaryButtonLabel}
               </button>
             </div>
           </SpotlightSurface>

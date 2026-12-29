@@ -137,7 +137,7 @@ export const EditorialTextReveal: React.FC<EditorialTextRevealProps> = ({
   as = 'h1',
   immediate = false,
 }) => {
-  const words = text.split(' ');
+  const lines = text.split('\n');
   const Component = motion[as] as typeof motion.h1;
 
   return (
@@ -157,26 +157,34 @@ export const EditorialTextReveal: React.FC<EditorialTextRevealProps> = ({
         },
       }}
     >
-      {words.map((word, idx) => (
-        <span
-          key={`${word}-${idx}`}
-          className="inline-block overflow-hidden align-bottom mr-[0.26em] last:mr-0 pb-[0.06em] -mb-[0.06em]"
-        >
-          <motion.span
-            className="inline-block will-change-transform"
-            variants={{
-              hidden: { y: '110%', opacity: 0 },
-              visible: {
-                y: '0%',
-                opacity: 1,
-                transition: { duration: 0.72, ease: MOTION_EASE },
-              },
-            }}
-          >
-            {word}
-          </motion.span>
-        </span>
-      ))}
+      {lines.map((line, lineIdx) => {
+        const words = line.trim().split(/\s+/).filter(Boolean);
+        return (
+          <React.Fragment key={`line-${lineIdx}`}>
+            {lineIdx > 0 && <br />}
+            {words.map((word, idx) => (
+              <span
+                key={`${lineIdx}-${word}-${idx}`}
+                className="inline-block overflow-hidden align-bottom mr-[0.26em] last:mr-0 pb-[0.06em] -mb-[0.06em]"
+              >
+                <motion.span
+                  className="inline-block will-change-transform"
+                  variants={{
+                    hidden: { y: '110%', opacity: 0 },
+                    visible: {
+                      y: '0%',
+                      opacity: 1,
+                      transition: { duration: 0.72, ease: MOTION_EASE },
+                    },
+                  }}
+                >
+                  {word}
+                </motion.span>
+              </span>
+            ))}
+          </React.Fragment>
+        );
+      })}
     </Component>
   );
 };

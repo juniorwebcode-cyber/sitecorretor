@@ -188,6 +188,148 @@ export interface SiteSettings {
   updatedAt: string;
 }
 
+export interface EditableStatItem {
+  value: string;
+  label: string;
+  useLivePropertyCount?: boolean;
+}
+
+export interface EditableRegionCard {
+  id: string;
+  city: string;
+  kicker: string;
+  detail: string;
+  image: string;
+  span?: 'lg:col-span-7' | 'lg:col-span-5' | 'lg:col-span-4' | 'lg:col-span-3' | 'lg:col-span-6' | 'lg:col-span-12';
+  height?: string;
+}
+
+export interface EditablePillarCard {
+  title: string;
+  desc: string;
+}
+
+export interface EditableServiceLink {
+  label: string;
+  route: string;
+}
+
+export interface SiteContent {
+  id: string;
+  navbar: {
+    ctaLabel: string;
+    whatsappGreeting: string;
+    links: {
+      home: string;
+      properties: string;
+      developments: string;
+      about: string;
+      contact: string;
+    };
+  };
+  searchBox: {
+    title: string;
+    subtitle: string;
+    placeholder: string;
+    suggestions: string[];
+  };
+  marqueeItems: string[];
+  stats: EditableStatItem[];
+  portfolioSection: {
+    eyebrow: string;
+    titleOverride: string;
+    catalogButtonLabel: string;
+    emptyTitle: string;
+    emptyDescription: string;
+    emptyButtonLabel: string;
+  };
+  regionsSection: {
+    eyebrow: string;
+    title: string;
+    description: string;
+    cards: EditableRegionCard[];
+  };
+  developmentsSection: {
+    eyebrow: string;
+    title: string;
+    viewAllLabel: string;
+    ctaLabel: string;
+  };
+  brokerSection: {
+    eyebrow: string;
+    title: string;
+    portraitCaption: string;
+    description: string;
+    pillars: EditablePillarCard[];
+    whatsappButtonLabel: string;
+    instagramButtonLabel: string;
+    moreLinkLabel: string;
+  };
+  financingSection: {
+    eyebrow: string;
+    title: string;
+    disclaimer: string;
+    ctaLabel: string;
+    banksEyebrow: string;
+    banksTitle: string;
+  };
+  finalCta: {
+    eyebrow: string;
+    titlePrefix: string;
+    titleHighlight: string;
+    subtitle: string;
+    phoneDisplay: string;
+    linkLabel: string;
+    linkUrl: string;
+    locationLabel: string;
+    primaryButtonLabel: string;
+    secondaryButtonLabel: string;
+  };
+  footer: {
+    bioText: string;
+    navTitle: string;
+    servicesTitle: string;
+    services: EditableServiceLink[];
+    channelsTitle: string;
+    bioLinkLabel: string;
+    copyrightText: string;
+    tagline: string;
+  };
+  pages: {
+    about: {
+      eyebrow: string;
+      title: string;
+      subtitle: string;
+      socialMetrics: string;
+      cityLabel: string;
+      cardTitle: string;
+      pillars: EditablePillarCard[];
+    };
+    contact: {
+      eyebrow: string;
+      title: string;
+      subtitle: string;
+      channelsTitle: string;
+      regionText: string;
+      formTitle: string;
+      formSubtitle: string;
+      successTitle: string;
+      successMessage: string;
+    };
+    properties: {
+      eyebrow: string;
+      title: string;
+      searchPlaceholder: string;
+    };
+    developments: {
+      eyebrow: string;
+      title: string;
+      subtitle: string;
+    };
+  };
+  updatedAt: string;
+}
+
 export interface AnalyticsEvent {
   id: string;
   eventType: 'page_view' | 'property_view' | 'whatsapp_click' | 'lead_submit' | 'share';

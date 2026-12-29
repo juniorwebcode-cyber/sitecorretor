@@ -7,7 +7,8 @@ import { LUCAS_INSTAGRAM_URL, LUCAS_BIO_LINK } from '../lib/seedData';
 import { CinematicReveal, EditorialTextReveal } from '../components/motion/CinematicMotion';
 
 export const ContactPage: React.FC = () => {
-  const { settings, submitLead } = useSettings();
+  const { settings, siteContent, submitLead } = useSettings();
+  const cp = siteContent.pages.contact;
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -63,16 +64,17 @@ export const ContactPage: React.FC = () => {
         />
         <div className="max-w-3xl mx-auto text-center space-y-3 relative z-10">
           <span className="text-[#D4AF37] text-xs uppercase tracking-[0.2em] font-semibold block">
-            Lucas Sarmento · {settings.creci || 'CRECI-MA 8.354'}
+            {cp.eyebrow}
           </span>
           <EditorialTextReveal
+            key={`contact-title-${cp.title}`}
             as="h1"
             immediate
-            text="Entre em Contato"
+            text={cp.title}
             className="font-editorial text-3xl sm:text-5xl font-bold text-white tracking-tight"
           />
           <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-            Aluguel • Venda • Compra • Administração em Imperatriz - MA. Fala com o seu &quot;Corretor&quot;.
+            {cp.subtitle}
           </p>
         </div>
       </section>
@@ -82,7 +84,7 @@ export const ContactPage: React.FC = () => {
           <CinematicReveal x={-16} y={0} className="lg:col-span-5 space-y-4">
             <div className="p-6 sm:p-8 rounded-xl bg-white border border-slate-200 space-y-4 shadow-sm">
               <h3 className="font-editorial text-xl font-bold text-[#0B1220]">
-                Canais Oficiais
+                {cp.channelsTitle}
               </h3>
 
               <div className="space-y-3 text-sm text-slate-700">
@@ -117,7 +119,7 @@ export const ContactPage: React.FC = () => {
                   <div>
                     <div className="text-[11px] text-slate-500 uppercase tracking-wider">Região de Atuação</div>
                     <div className="text-xs font-medium text-[#0B1220] leading-relaxed">
-                      Imperatriz - MA (EcoPark 3, Três Poderes, Parque das Mansões e Jardim Tropical)
+                      {cp.regionText}
                     </div>
                   </div>
                 </div>
@@ -148,10 +150,10 @@ export const ContactPage: React.FC = () => {
 
           <CinematicReveal delay={0.08} className="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-5 sm:p-8 shadow-sm">
             <h3 className="font-editorial text-2xl font-bold text-[#0B1220] mb-2">
-              Envie sua Mensagem
+              {cp.formTitle}
             </h3>
             <p className="text-xs text-slate-600 mb-6">
-              Conte o imóvel desejado, bairro em Imperatriz ou se busca aluguel, venda, compra ou administração.
+              {cp.formSubtitle}
             </p>
 
             {!isSuccess ? (
@@ -225,10 +227,10 @@ export const ContactPage: React.FC = () => {
               <div className="py-10 text-center space-y-4">
                 <CheckCircle2 className="w-14 h-14 text-emerald-600 mx-auto" />
                 <h4 className="font-editorial text-2xl font-bold text-[#0B1220]">
-                  Mensagem Enviada
+                  {cp.successTitle}
                 </h4>
                 <p className="text-sm text-slate-600 max-w-md mx-auto">
-                  Obrigado pelo contato. Lucas Sarmento ({settings.creci || 'CRECI-MA 8.354'}) retornará rapidamente pelo WhatsApp informado.
+                  {cp.successMessage}
                 </p>
                 <button
                   onClick={() => setIsSuccess(false)}

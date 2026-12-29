@@ -12,7 +12,7 @@ interface PropertiesPageProps {
 }
 
 export const PropertiesPage: React.FC<PropertiesPageProps> = ({ navigate, onOpenLeadModal }) => {
-  const { properties } = useSettings();
+  const { properties, siteContent } = useSettings();
 
   const queryParams = new URLSearchParams(window.location.search);
   const initialPurpose = (queryParams.get('finalidade') as NegotiationType) || 'todos';
@@ -103,12 +103,13 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({ navigate, onOpen
         />
         <div className="max-w-7xl mx-auto space-y-2.5 relative z-10">
           <span className="text-[#D4AF37] text-xs uppercase tracking-[0.2em] font-semibold block">
-            Lucas Sarmento · Catálogo Completo
+            {siteContent.pages.properties.eyebrow}
           </span>
           <EditorialTextReveal
+            key={`props-title-${siteContent.pages.properties.title}`}
             as="h1"
             immediate
-            text="Imóveis em Imperatriz - MA"
+            text={siteContent.pages.properties.title}
             className="font-editorial text-3xl sm:text-5xl font-bold text-white tracking-tight"
           />
           <p className="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
@@ -127,7 +128,7 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({ navigate, onOpen
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
                 type="text"
-                placeholder="Ex: Casa no EcoPark 3, apartamento mobiliado no Três Poderes, Parque das Mansões..."
+                placeholder={siteContent.pages.properties.searchPlaceholder}
                 value={searchTerm}
                 onChange={(e) => {
                   setSearchTerm(e.target.value);

@@ -9,7 +9,8 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({ navigate }) => {
-  const { settings } = useSettings();
+  const { settings, siteContent } = useSettings();
+  const ft = siteContent.footer;
 
   const cleanWhatsapp = (settings.whatsapp || '5599982000708').replace(/\D/g, '');
   const whatsappUrl = `https://wa.me/${cleanWhatsapp}`;
@@ -49,7 +50,8 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
                 </span>
               </div>
               <p className="text-sm leading-relaxed text-slate-400">
-                {settings.bio ||
+                {ft.bioText.trim() ||
+                  settings.bio ||
                   'Corretor de imóveis em Imperatriz - MA. Aluguel • Venda • Compra • Administração. Fala com o seu "Corretor".'}
               </p>
               <p className="flex items-center gap-2 text-xs text-[#D4AF37] font-medium">
@@ -61,32 +63,32 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
             {/* Navigation */}
             <div>
               <h4 className="text-xs font-semibold text-white uppercase tracking-wider mb-4 border-b border-[#1E293B] pb-2">
-                Navegação
+                {ft.navTitle}
               </h4>
               <ul className="space-y-2.5 text-sm">
                 <li>
                   <button onClick={() => go('/')} className="text-slate-400 hover:text-[#D4AF37] transition-colors hairline-glide">
-                    Página Inicial
+                    {siteContent.navbar.links.home}
                   </button>
                 </li>
                 <li>
                   <button onClick={() => go('/imoveis')} className="text-slate-400 hover:text-[#D4AF37] transition-colors hairline-glide">
-                    Catálogo de Imóveis
+                    {siteContent.navbar.links.properties}
                   </button>
                 </li>
                 <li>
                   <button onClick={() => go('/lancamentos')} className="text-slate-400 hover:text-[#D4AF37] transition-colors hairline-glide">
-                    Empreendimentos
+                    {siteContent.navbar.links.developments}
                   </button>
                 </li>
                 <li>
                   <button onClick={() => go('/sobre')} className="text-slate-400 hover:text-[#D4AF37] transition-colors hairline-glide">
-                    Sobre Lucas Sarmento
+                    {siteContent.navbar.links.about}
                   </button>
                 </li>
                 <li>
                   <button onClick={() => go('/contato')} className="text-slate-400 hover:text-[#D4AF37] transition-colors hairline-glide">
-                    Fale Conosco
+                    {siteContent.navbar.links.contact}
                   </button>
                 </li>
               </ul>
@@ -95,57 +97,42 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
             {/* Services */}
             <div>
               <h4 className="text-xs font-semibold text-white uppercase tracking-wider mb-4 border-b border-[#1E293B] pb-2">
-                Serviços
+                {ft.servicesTitle}
               </h4>
               <ul className="space-y-2.5 text-sm">
-                <li>
-                  <button onClick={() => go('/imoveis?tipo=casa')} className="text-slate-400 hover:text-[#D4AF37] transition-colors hairline-glide">
-                    Casas em Condomínio
-                  </button>
-                </li>
-                <li>
-                  <button onClick={() => go('/imoveis?tipo=apartamento')} className="text-slate-400 hover:text-[#D4AF37] transition-colors hairline-glide">
-                    Apartamentos Mobiliados
-                  </button>
-                </li>
-                <li>
-                  <button onClick={() => go('/imoveis?finalidade=aluguel')} className="text-slate-400 hover:text-[#D4AF37] transition-colors hairline-glide">
-                    Aluguel em Imperatriz
-                  </button>
-                </li>
-                <li>
-                  <button onClick={() => go('/imoveis?finalidade=venda')} className="text-slate-400 hover:text-[#D4AF37] transition-colors hairline-glide">
-                    Compra e Venda
-                  </button>
-                </li>
-                <li>
-                  <button onClick={() => go('/contato')} className="text-slate-400 hover:text-[#D4AF37] transition-colors hairline-glide">
-                    Administração de Imóveis
-                  </button>
-                </li>
+                {ft.services.map((srv, idx) => (
+                  <li key={`${srv.label}-${idx}`}>
+                    <button
+                      onClick={() => go(srv.route || '/imoveis')}
+                      className="text-slate-400 hover:text-[#D4AF37] transition-colors hairline-glide"
+                    >
+                      {srv.label}
+                    </button>
+                  </li>
+                ))}
               </ul>
             </div>
 
             {/* Verified Contact */}
             <div className="space-y-3">
               <h4 className="text-xs font-semibold text-white uppercase tracking-wider mb-4 border-b border-[#1E293B] pb-2">
-                Canais Oficiais
+                {ft.channelsTitle}
               </h4>
               <p className="flex items-center gap-2.5 text-sm text-slate-300 tabular-nums">
                 <Phone className="w-4 h-4 text-[#C9A227] shrink-0" />
                 <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[#D4AF37] transition-colors">
-                  (99) 98200-0708
+                  {settings.phone || '(99) 98200-0708'}
                 </a>
               </p>
               <p className="flex items-center gap-2.5 text-sm text-slate-300">
                 <ExternalLink className="w-4 h-4 text-[#C9A227] shrink-0" />
                 <a
-                  href={LUCAS_BIO_LINK}
+                  href={siteContent.finalCta.linkUrl || LUCAS_BIO_LINK}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-xs text-slate-400 hover:text-[#D4AF37] transition-colors truncate"
                 >
-                  bit.ly/Lucassarmentocorretor
+                  {ft.bioLinkLabel}
                 </a>
               </p>
               <p className="flex items-start gap-2.5 text-sm text-slate-300">
@@ -180,10 +167,12 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
 
         <div className="border-t border-[#1E293B] pt-8 flex flex-col items-center justify-center gap-3 text-xs text-slate-500">
           <p className="text-center">
-            &copy; {new Date().getFullYear()} {settings.commercialName || 'Lucas Sarmento'} — Corretor de Imóveis ({settings.creci || 'CRECI-MA 8.354'}). Todos os direitos reservados.
-            <span className="block mt-1 text-[11px] text-slate-500">
-              @lucassarmento_corretor · Imperatriz - MA · Aluguel • Venda • Compra • Administração
-            </span>
+            &copy; {new Date().getFullYear()} {settings.commercialName || 'Lucas Sarmento'} — Corretor de Imóveis ({settings.creci || 'CRECI-MA 8.354'}). {ft.copyrightText}
+            {ft.tagline && (
+              <span className="block mt-1 text-[11px] text-slate-500">
+                {ft.tagline}
+              </span>
+            )}
           </p>
 
           <button

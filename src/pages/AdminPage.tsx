@@ -37,10 +37,12 @@ import {
   Film,
   Play,
   Paperclip,
-  FileText
+  FileText,
+  RotateCcw
 } from 'lucide-react';
 import { uploadImage, uploadMultipleImages, uploadVideoToBlob, uploadDocumentToBlob } from '../lib/storage';
-import { LUCAS_ASSETS, LUCAS_LOGO_URL } from '../lib/seedData';
+import { LUCAS_ASSETS, LUCAS_LOGO_URL, initialSiteSettings } from '../lib/seedData';
+import { FullSiteEditor } from '../components/admin/FullSiteEditor';
 
 interface AdminPageProps {
   navigate: (route: string) => void;
@@ -70,7 +72,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
   } = useSettings();
 
   // Active Admin Tab
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'properties' | 'developments' | 'landingPages' | 'leads' | 'settings'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'siteEditor' | 'properties' | 'developments' | 'landingPages' | 'leads' | 'settings'>('dashboard');
 
   // Login Form States (for admin@x.com / admin4321 or Google login)
   const [loginEmail, setLoginEmail] = useState('admin@x.com');
@@ -132,11 +134,21 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
 
   // Settings State Form
   const [settingsForm, setSettingsForm] = useState<SiteSettings>(settings);
+  const [settingsDirty, setSettingsDirty] = useState(false);
   const [settingsSaved, setSettingsSaved] = useState(false);
+  const [heroSaving, setHeroSaving] = useState(false);
+  const [heroSaved, setHeroSaved] = useState(false);
+
+  const patchSettingsForm = (patch: Partial<SiteSettings>) => {
+    setSettingsDirty(true);
+    setSettingsForm((prev) => ({ ...prev, ...patch }));
+  };
 
   useEffect(() => {
-    setSettingsForm(settings);
-  }, [settings]);
+    if (!settingsDirty) {
+      setSettingsForm(settings);
+    }
+  }, [settings, settingsDirty]);
 
   // Password change state
   const [newPassword, setNewPassword] = useState('');
@@ -769,6 +781,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
         <aside className="w-full md:w-64 bg-[#0b101c] border-r border-slate-800/80 p-4 space-y-1 shrink-0">
           {[
             { id: 'dashboard', label: 'Dashboard & Métricas', icon: LayoutDashboard },
+            { id: 'siteEditor', label: 'Editor do Site Completo', icon: Sparkles },
             { id: 'properties', label: `Imóveis (${properties.length})`, icon: Home },
             { id: 'developments', label: `Lançamentos (${developments.length})`, icon: Building2 },
             { id: 'landingPages', label: `Landing Pages (${landingPages.length})`, icon: FileSpreadsheet },
@@ -821,13 +834,23 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
           {/* TAB 1: DASHBOARD */}
           {activeTab === 'dashboard' && (
             <div className="space-y-8 max-w-6xl">
-              <div>
-                <h2 className="font-cinzel text-2xl font-bold text-white mb-1">
-                  Visão Geral & Métricas do Portal
-                </h2>
-                <p className="text-xs text-slate-400">
-                  Acompanhe os acessos, leads gerados e desempenho das campanhas em tempo real.
-                </p>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h2 className="font-cinzel text-2xl font-bold text-white mb-1">
+                    Visão Geral & Métricas do Portal
+                  </h2>
+                  <p className="text-xs text-slate-400">
+                    Acompanhe os acessos, leads gerados e desempenho das campanhas em tempo real.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('siteEditor')}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-semibold transition-colors shrink-0"
+                >
+                  <Sparkles className="w-4 h-4 shrink-0" />
+                  <span>Editar Todo o Site</span>
+                </button>
               </div>
 
               {/* KPI Cards */}
@@ -1497,6 +1520,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
             </div>
           )}
 
+          {/* TAB: FULL SITE VISUAL CMS EDITOR */}
+          {activeTab === 'siteEditor' && (
+            <FullSiteEditor navigate={navigate} onNotice={showAdminNotice} />
+          )}
+
           {/* TAB 6: SITE SETTINGS & BRANDING */}
           {activeTab === 'settings' && (
             <div className="space-y-8 max-w-4xl">
@@ -1505,9 +1533,183 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                   Configurações Gerais do Site
                 </h2>
                 <p className="text-xs text-slate-400">
-                  Todas as alterações feitas aqui são sincronizadas instantaneamente com o Firebase Firestore e refletem no portal público.
+                  Todas as alterações feitas aqui são sincronizadas instantaneamente com o Firebase Firestore e refletem em tempo real no site e na Vercel.
                 </p>
               </div>
+
+              {/* DEDICATED LIVE HERO EDITOR */}
+              <section
+                id="hero-live-editor"
+                className="bg-[#0d121f] rounded-2xl border border-amber-500/35 p-5 sm:p-8 space-y-6 shadow-xl shadow-black/40"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 text-amber-400">
+                      <Sparkles className="w-4 h-4 shrink-0" />
+                      <span className="text-[11px] font-bold uppercase tracking-[0.2em]">
+                        Edição em Tempo Real
+                      </span>
+                    </div>
+                    <h3 className="font-cinzel text-lg sm:text-xl font-bold text-white">
+                      Banner Principal do Site (Área Hero)
+                    </h3>
+                    <p className="text-xs text-slate-400">
+                      Edite o texto superior, o título em destaque e a descrição abaixo do título. Ao salvar, a página inicial é atualizada automaticamente.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => navigate('home')}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-500/50 text-slate-200 text-xs font-medium transition-colors"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5 text-amber-400" />
+                      <span>Ver no Site</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        patchSettingsForm({
+                          heroBadge: initialSiteSettings.heroBadge,
+                          heroTitle: initialSiteSettings.heroTitle,
+                          heroSubtitle: initialSiteSettings.heroSubtitle,
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-slate-500 text-slate-300 text-xs font-medium transition-colors"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>Restaurar Padrão</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Live Visual Preview */}
+                <div className="rounded-2xl border border-slate-700/80 bg-[#060B15] bg-architectural-grid p-6 sm:p-10 text-center space-y-4 relative overflow-hidden">
+                  <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(201,162,39,0.16),transparent_62%)] pointer-events-none" />
+                  <div className="relative z-10 space-y-3 max-w-2xl mx-auto">
+                    <span className="inline-block text-[10px] uppercase tracking-[0.22em] text-slate-400 font-medium mb-1">
+                      Pré-visualização ao vivo
+                    </span>
+                    {(settingsForm.heroBadge ?? '').trim().length > 0 && (
+                      <p className="text-[11px] sm:text-xs uppercase tracking-[0.24em] text-[#EBD27B] font-semibold break-words">
+                        {settingsForm.heroBadge}
+                      </p>
+                    )}
+                    <h4 className="font-editorial text-2xl sm:text-4xl font-bold tracking-tight text-white leading-[1.1] whitespace-pre-line break-words">
+                      {(settingsForm.heroTitle ?? '').trim() || 'Fala com o seu "Corretor" em Imperatriz'}
+                    </h4>
+                    {(settingsForm.heroSubtitle ?? '').trim().length > 0 && (
+                      <p className="text-xs sm:text-sm text-slate-200 max-w-xl mx-auto leading-relaxed font-light whitespace-pre-line break-words">
+                        {settingsForm.heroSubtitle}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {heroSaved && (
+                  <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2">
+                    <CheckCircle className="w-4 h-4 shrink-0" />
+                    <span>Área Hero publicada em tempo real no site!</span>
+                  </div>
+                )}
+
+                <div className="space-y-4">
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <label className="block text-xs uppercase tracking-wider text-slate-300 font-medium">
+                        Texto Superior (Selo Dourado)
+                      </label>
+                      <span className="text-[10px] text-slate-500 font-mono tabular-nums">
+                        {(settingsForm.heroBadge ?? '').length}/150
+                      </span>
+                    </div>
+                    <input
+                      type="text"
+                      maxLength={150}
+                      value={settingsForm.heroBadge ?? ''}
+                      onChange={(e) => patchSettingsForm({ heroBadge: e.target.value })}
+                      placeholder="Ex.: CRECI-MA 8.354 · Imperatriz - MA"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-base sm:text-sm text-slate-100 outline-none focus:border-amber-500"
+                    />
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <label className="block text-xs uppercase tracking-wider text-slate-300 font-medium">
+                        Título Principal do Banner Hero
+                      </label>
+                      <span className="text-[10px] text-slate-500 font-mono tabular-nums">
+                        {(settingsForm.heroTitle ?? '').length}/300
+                      </span>
+                    </div>
+                    <textarea
+                      rows={2}
+                      maxLength={300}
+                      value={settingsForm.heroTitle ?? ''}
+                      onChange={(e) => patchSettingsForm({ heroTitle: e.target.value })}
+                      placeholder={'Ex.: Fala com o seu "Corretor"\nLucas Sarmento'}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-base sm:text-sm text-slate-100 outline-none focus:border-amber-500 resize-y"
+                    />
+                    <p className="text-[11px] text-slate-500 mt-1">
+                      Dica: pressione Enter para quebrar o título exatamente onde preferir.
+                    </p>
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <label className="block text-xs uppercase tracking-wider text-slate-300 font-medium">
+                        Subtítulo / Descrição do Hero
+                      </label>
+                      <span className="text-[10px] text-slate-500 font-mono tabular-nums">
+                        {(settingsForm.heroSubtitle ?? '').length}/600
+                      </span>
+                    </div>
+                    <textarea
+                      rows={3}
+                      maxLength={600}
+                      value={settingsForm.heroSubtitle ?? ''}
+                      onChange={(e) => patchSettingsForm({ heroSubtitle: e.target.value })}
+                      placeholder="Ex.: Aluguel • Venda • Compra • Administração — casas em condomínio fechado, apartamentos mobiliados e oportunidades reais nos melhores bairros de Imperatriz - MA."
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-base sm:text-sm text-slate-100 outline-none focus:border-amber-500 resize-y"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    disabled={heroSaving}
+                    onClick={async () => {
+                      setHeroSaving(true);
+                      try {
+                        await updateSettings({
+                          heroBadge: settingsForm.heroBadge ?? '',
+                          heroTitle: (settingsForm.heroTitle ?? '').trim() || initialSiteSettings.heroTitle,
+                          heroSubtitle: settingsForm.heroSubtitle ?? '',
+                        });
+                        setSettingsDirty(false);
+                        setHeroSaved(true);
+                        showAdminNotice('success', 'Área Hero atualizada e sincronizada em tempo real!');
+                        setTimeout(() => setHeroSaved(false), 3500);
+                      } catch (err: any) {
+                        showAdminNotice('error', err?.message || 'Erro ao publicar alterações do Banner Hero.');
+                      } finally {
+                        setHeroSaving(false);
+                      }
+                    }}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 disabled:opacity-60 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg shadow-amber-500/20"
+                  >
+                    {heroSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                    <span>{heroSaving ? 'Publicando...' : 'Salvar e Publicar Hero'}</span>
+                  </button>
+                  {settingsDirty && (
+                    <span className="text-[11px] text-amber-300/90 font-medium">
+                      Existem alterações ainda não publicadas.
+                    </span>
+                  )}
+                </div>
+              </section>
 
               {settingsSaved && (
                 <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2">
@@ -1520,7 +1722,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                 onSubmit={async (e) => {
                   e.preventDefault();
                   try {
-                    await updateSettings(settingsForm);
+                    await updateSettings({
+                      ...settingsForm,
+                      heroBadge: settingsForm.heroBadge ?? '',
+                      heroTitle: (settingsForm.heroTitle ?? '').trim() || initialSiteSettings.heroTitle,
+                      heroSubtitle: settingsForm.heroSubtitle ?? '',
+                    });
+                    setSettingsDirty(false);
                     setSettingsSaved(true);
                     showAdminNotice('success', 'Configurações do site salvas permanentemente no Firebase Firestore!');
                     setTimeout(() => setSettingsSaved(false), 3000);
@@ -1538,7 +1746,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                     <input
                       type="text"
                       value={settingsForm.brokerName}
-                      onChange={(e) => setSettingsForm({ ...settingsForm, brokerName: e.target.value })}
+                      onChange={(e) => patchSettingsForm({ brokerName: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100 outline-none focus:border-amber-500"
                     />
                   </div>
@@ -1550,7 +1758,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                     <input
                       type="text"
                       value={settingsForm.commercialName}
-                      onChange={(e) => setSettingsForm({ ...settingsForm, commercialName: e.target.value })}
+                      onChange={(e) => patchSettingsForm({ commercialName: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100 outline-none focus:border-amber-500"
                     />
                   </div>
@@ -1568,7 +1776,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                           type="url"
                           placeholder="https://..."
                           value={settingsForm.logoUrl || ''}
-                          onChange={(e) => setSettingsForm({ ...settingsForm, logoUrl: e.target.value })}
+                          onChange={(e) => patchSettingsForm({ logoUrl: e.target.value })}
                           className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 outline-none focus:border-amber-500 font-mono text-xs"
                         />
                         <label className="px-3.5 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold cursor-pointer flex items-center gap-1.5 shrink-0 transition-colors">
@@ -1625,7 +1833,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                           type="url"
                           placeholder="https://..."
                           value={settingsForm.avatarUrl || ''}
-                          onChange={(e) => setSettingsForm({ ...settingsForm, avatarUrl: e.target.value })}
+                          onChange={(e) => patchSettingsForm({ avatarUrl: e.target.value })}
                           className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 outline-none focus:border-amber-500 font-mono text-xs"
                         />
                         <label className="px-3.5 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold cursor-pointer flex items-center gap-1.5 shrink-0 transition-colors">
@@ -1678,7 +1886,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                     <input
                       type="text"
                       value={settingsForm.creci}
-                      onChange={(e) => setSettingsForm({ ...settingsForm, creci: e.target.value })}
+                      onChange={(e) => patchSettingsForm({ creci: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100 outline-none focus:border-amber-500"
                     />
                   </div>
@@ -1690,7 +1898,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                     <input
                       type="text"
                       value={settingsForm.whatsapp}
-                      onChange={(e) => setSettingsForm({ ...settingsForm, whatsapp: e.target.value })}
+                      onChange={(e) => patchSettingsForm({ whatsapp: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100 outline-none focus:border-amber-500"
                     />
                   </div>
@@ -1702,7 +1910,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                     <input
                       type="text"
                       value={settingsForm.phone}
-                      onChange={(e) => setSettingsForm({ ...settingsForm, phone: e.target.value })}
+                      onChange={(e) => patchSettingsForm({ phone: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100 outline-none focus:border-amber-500"
                     />
                   </div>
@@ -1716,7 +1924,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                     <input
                       type="email"
                       value={settingsForm.email}
-                      onChange={(e) => setSettingsForm({ ...settingsForm, email: e.target.value })}
+                      onChange={(e) => patchSettingsForm({ email: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100 outline-none focus:border-amber-500"
                     />
                   </div>
@@ -1728,7 +1936,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                     <input
                       type="url"
                       value={settingsForm.instagramUrl}
-                      onChange={(e) => setSettingsForm({ ...settingsForm, instagramUrl: e.target.value })}
+                      onChange={(e) => patchSettingsForm({ instagramUrl: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100 outline-none focus:border-amber-500"
                     />
                   </div>
@@ -1741,7 +1949,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                   <input
                     type="text"
                     value={settingsForm.address}
-                    onChange={(e) => setSettingsForm({ ...settingsForm, address: e.target.value })}
+                    onChange={(e) => patchSettingsForm({ address: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100 outline-none focus:border-amber-500"
                   />
                 </div>
@@ -1753,7 +1961,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                   <textarea
                     rows={3}
                     value={settingsForm.bio}
-                    onChange={(e) => setSettingsForm({ ...settingsForm, bio: e.target.value })}
+                    onChange={(e) => patchSettingsForm({ bio: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100 outline-none focus:border-amber-500 resize-none"
                   />
                 </div>
@@ -1765,20 +1973,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                   <textarea
                     rows={4}
                     value={settingsForm.aboutExperience}
-                    onChange={(e) => setSettingsForm({ ...settingsForm, aboutExperience: e.target.value })}
+                    onChange={(e) => patchSettingsForm({ aboutExperience: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100 outline-none focus:border-amber-500 resize-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs uppercase tracking-wider text-slate-300 font-medium mb-1">
-                    Título Principal do Banner Hero
-                  </label>
-                  <input
-                    type="text"
-                    value={settingsForm.heroTitle}
-                    onChange={(e) => setSettingsForm({ ...settingsForm, heroTitle: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100 outline-none focus:border-amber-500"
                   />
                 </div>
 

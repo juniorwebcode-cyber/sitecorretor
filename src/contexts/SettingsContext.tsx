@@ -14,7 +14,8 @@ import {
   Development,
   LandingPage,
   Lead,
-  SiteSettings
+  SiteSettings,
+  SiteContent
 } from '../types';
 import {
   initialSiteSettings,
@@ -25,9 +26,11 @@ import {
   normalizeLucasAssetUrl,
   LUCAS_ASSETS
 } from '../lib/seedData';
+import { DEFAULT_SITE_CONTENT, normalizeSiteContent } from '../lib/defaultSiteContent';
 
 interface SettingsContextType {
   settings: SiteSettings;
+  siteContent: SiteContent;
   properties: Property[];
   developments: Development[];
   landingPages: LandingPage[];
@@ -35,6 +38,8 @@ interface SettingsContextType {
   loading: boolean;
   showingDemoProperties: boolean;
   updateSettings: (newSettings: Partial<SiteSettings>) => Promise<void>;
+  updateSiteContent: (newContent: Partial<SiteContent>) => Promise<void>;
+  resetSiteContent: () => Promise<void>;
   addProperty: (property: Omit<Property, 'id' | 'createdAt' | 'updatedAt'>) => Promise<string>;
   updateProperty: (id: string, property: Partial<Property>) => Promise<void>;
   deleteProperty: (id: string) => Promise<void>;
@@ -51,6 +56,7 @@ interface SettingsContextType {
 
 const STORAGE_KEYS = {
   SETTINGS: 'lucas_sarmento_site_settings_v3',
+  SITE_CONTENT: 'lucas_sarmento_site_content_v1',
   PROPERTIES: 'lucas_sarmento_properties_v3',
   DEVELOPMENTS: 'lucas_sarmento_developments_v3',
   LANDING_PAGES: 'lucas_sarmento_landing_pages_v3',
@@ -192,6 +198,10 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       avatarUrl: normalizeLucasAssetUrl(cached.avatarUrl, LUCAS_ASSETS.portraitClean),
     };
   });
+  const [siteContent, setSiteContent] = useState<SiteContent>(() => {
+    const cached = readStorage<Partial<SiteContent>>(STORAGE_KEYS.SITE_CONTENT, DEFAULT_SITE_CONTENT);
+    return normalizeSiteContent(cached);
+  });
   const [properties, setProperties] = useState<Property[]>(() => {
     const cached = readStorage<Property[]>(STORAGE_KEYS.PROPERTIES, []);
     return resolveActiveProperties(cached).list;
@@ -211,6 +221,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   useEffect(() => {
     let unsubscribeSettings: () => void = () => {};
+    let unsubscribeSiteContent: () => void = () => {};
     let unsubscribeProperties: () => void = () => {};
     let unsubscribeDevelopments: () => void = () => {};
     let unsubscribeLandingPages: () => void = () => {};
@@ -298,6 +309,18 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         data: {
           ...initialSiteSettings,
           ...raw,
+          heroBadge:
+            typeof raw.heroBadge === 'string'
+              ? raw.heroBadge
+              : initialSiteSettings.heroBadge,
+          heroTitle:
+            typeof raw.heroTitle === 'string'
+              ? raw.heroTitle
+              : initialSiteSettings.heroTitle,
+          heroSubtitle:
+            typeof raw.heroSubtitle === 'string'
+              ? raw.heroSubtitle
+              : initialSiteSettings.heroSubtitle,
           logoUrl: isOldLogo ? LUCAS_ASSETS.logo : normalizeLucasAssetUrl(raw.logoUrl, LUCAS_ASSETS.logo),
           avatarUrl: isOldAvatar ? LUCAS_ASSETS.portraitClean : normalizeLucasAssetUrl(raw.avatarUrl, LUCAS_ASSETS.portraitClean),
         },
@@ -346,6 +369,30 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           });
         } catch (settingsErr) {
           console.warn('Settings initialization fallback:', settingsErr);
+        }
+
+        // 1b. Full-site editable CMS content (stored at settings/siteContent)
+        const siteContentRef = doc(db, 'settings', 'siteContent');
+        try {
+          const contentSnap = await getDoc(siteContentRef);
+          if (contentSnap.exists()) {
+            const normalized = normalizeSiteContent(contentSnap.data() as Partial<SiteContent>);
+            if (isMounted) {
+              setSiteContent(normalized);
+              writeStorage(STORAGE_KEYS.SITE_CONTENT, normalized);
+            }
+          }
+          unsubscribeSiteContent = onSnapshot(siteContentRef, (docSnap) => {
+            if (docSnap.exists() && isMounted) {
+              const normalized = normalizeSiteContent(docSnap.data() as Partial<SiteContent>);
+              setSiteContent(normalized);
+              writeStorage(STORAGE_KEYS.SITE_CONTENT, normalized);
+            }
+          }, (err) => {
+            console.warn('SiteContent listener notice:', err?.message || err);
+          });
+        } catch (contentErr) {
+          console.warn('SiteContent initialization fallback:', contentErr);
         }
 
         // 2. Properties: show 3 complete demo showcase properties ONLY while zero real user properties exist.
@@ -486,6 +533,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return () => {
       isMounted = false;
       unsubscribeSettings();
+      unsubscribeSiteContent();
       unsubscribeProperties();
       unsubscribeDevelopments();
       unsubscribeLandingPages();
@@ -494,9 +542,20 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const updateSettings = async (newSettings: Partial<SiteSettings>) => {
+    const safePatch: Partial<SiteSettings> = { ...newSettings };
+    if (typeof safePatch.heroBadge === 'string') {
+      safePatch.heroBadge = safePatch.heroBadge.slice(0, 150);
+    }
+    if (typeof safePatch.heroTitle === 'string') {
+      safePatch.heroTitle = safePatch.heroTitle.slice(0, 300);
+    }
+    if (typeof safePatch.heroSubtitle === 'string') {
+      safePatch.heroSubtitle = safePatch.heroSubtitle.slice(0, 600);
+    }
+
     const merged = sanitizeForFirestore<SiteSettings>({
       ...settings,
-      ...newSettings,
+      ...safePatch,
       id: 'global',
       catalogInitialized: true,
       updatedAt: new Date().toISOString(),
@@ -507,6 +566,39 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       writeStorage(STORAGE_KEYS.SETTINGS, merged);
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, 'settings/global');
+    }
+  };
+
+  const updateSiteContent = async (newContent: Partial<SiteContent>) => {
+    const merged = sanitizeForFirestore<SiteContent>(
+      normalizeSiteContent({
+        ...siteContent,
+        ...newContent,
+        id: 'siteContent',
+        updatedAt: new Date().toISOString(),
+      })
+    );
+    try {
+      await setDoc(doc(db, 'settings', 'siteContent'), merged, { merge: true });
+      setSiteContent(merged);
+      writeStorage(STORAGE_KEYS.SITE_CONTENT, merged);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, 'settings/siteContent');
+    }
+  };
+
+  const resetSiteContent = async () => {
+    const fresh = sanitizeForFirestore<SiteContent>({
+      ...DEFAULT_SITE_CONTENT,
+      id: 'siteContent',
+      updatedAt: new Date().toISOString(),
+    });
+    try {
+      await setDoc(doc(db, 'settings', 'siteContent'), fresh);
+      setSiteContent(fresh);
+      writeStorage(STORAGE_KEYS.SITE_CONTENT, fresh);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, 'settings/siteContent');
     }
   };
 
@@ -848,6 +940,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     <SettingsContext.Provider
       value={{
         settings,
+        siteContent,
         properties,
         developments,
         landingPages,
@@ -855,6 +948,8 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         loading,
         showingDemoProperties,
         updateSettings,
+        updateSiteContent,
+        resetSiteContent,
         addProperty,
         updateProperty,
         deleteProperty,

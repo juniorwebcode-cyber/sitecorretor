@@ -12,7 +12,7 @@ interface DevelopmentsPageProps {
 }
 
 export const DevelopmentsPage: React.FC<DevelopmentsPageProps> = ({ onOpenLeadModal }) => {
-  const { developments, settings } = useSettings();
+  const { developments, settings, siteContent } = useSettings();
   const [selectedStatus, setSelectedStatus] = useState<string>('todos');
   const [activeVideoUrl, setActiveVideoUrl] = useState<string | null>(null);
   const [activeImgIndex, setActiveImgIndex] = useState<Record<string, number>>({});
@@ -68,16 +68,17 @@ export const DevelopmentsPage: React.FC<DevelopmentsPageProps> = ({ onOpenLeadMo
         />
         <div className="max-w-4xl mx-auto text-center space-y-4 relative z-10">
           <span className="text-[#D4AF37] text-xs uppercase tracking-[0.2em] font-semibold block">
-            Lucas Sarmento · Imperatriz - MA
+            {siteContent.pages.developments.eyebrow}
           </span>
           <EditorialTextReveal
+            key={`dev-title-${siteContent.pages.developments.title}`}
             as="h1"
             immediate
-            text="Empreendimentos & Condomínios"
+            text={siteContent.pages.developments.title}
             className="font-editorial text-3xl sm:text-5xl font-bold text-white tracking-tight"
           />
           <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto">
-            Condomínios fechados e edifícios selecionados em Imperatriz - MA com atendimento direto de Lucas Sarmento ({settings.creci || 'CRECI-MA 8.354'}).
+            {siteContent.pages.developments.subtitle}
           </p>
 
           <div className="flex items-center justify-center gap-2 pt-3 flex-wrap">

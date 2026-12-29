@@ -11,7 +11,7 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ currentRoute, navigate }) => {
-  const { settings } = useSettings();
+  const { settings, siteContent } = useSettings();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -24,16 +24,16 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, navigate }) => {
   }, []);
 
   const navLinks = [
-    { label: 'Início', route: '/' },
-    { label: 'Imóveis', route: '/imoveis' },
-    { label: 'Lançamentos', route: '/lancamentos' },
-    { label: 'Sobre', route: '/sobre' },
-    { label: 'Contato', route: '/contato' },
+    { label: siteContent.navbar.links.home || 'Início', route: '/' },
+    { label: siteContent.navbar.links.properties || 'Imóveis', route: '/imoveis' },
+    { label: siteContent.navbar.links.developments || 'Lançamentos', route: '/lancamentos' },
+    { label: siteContent.navbar.links.about || 'Sobre', route: '/sobre' },
+    { label: siteContent.navbar.links.contact || 'Contato', route: '/contato' },
   ];
 
   const cleanWhatsapp = (settings.whatsapp || '5599982000708').replace(/\D/g, '');
   const whatsappUrl = `https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(
-    'Olá, Lucas! Acessei o seu site e gostaria de atendimento.'
+    siteContent.navbar.whatsappGreeting || 'Olá, Lucas! Acessei o seu site e gostaria de atendimento.'
   )}`;
 
   return (
@@ -104,7 +104,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, navigate }) => {
             className="btn-gold-shimmer inline-flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-wider font-bold text-[#0B1220] bg-gradient-to-r from-[#C9A227] via-[#DFC05B] to-[#C9A227] rounded-md transition-all hover:-translate-y-0.5 hover:shadow-[0_6px_22px_-4px_rgba(201,162,39,0.55)] whitespace-nowrap shrink-0"
           >
             <MessageCircle className="w-4 h-4" />
-            <span>Falar no WhatsApp</span>
+            <span>{siteContent.navbar.ctaLabel || 'Falar no WhatsApp'}</span>
           </a>
         </div>
 
@@ -154,7 +154,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, navigate }) => {
                 className="mt-3 flex items-center justify-center gap-2 bg-[#C9A227] hover:bg-[#D4AF37] text-[#0B1220] font-bold py-3 rounded-md text-xs uppercase tracking-wider transition-colors"
               >
                 <MessageCircle className="w-4 h-4" />
-                <span>Falar no WhatsApp</span>
+                <span>{siteContent.navbar.ctaLabel || 'Falar no WhatsApp'}</span>
               </a>
             </div>
           </motion.div>

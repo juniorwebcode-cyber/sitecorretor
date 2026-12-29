@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { MOTION_EASE } from './motion/CinematicMotion';
+import { useSettings } from '../contexts/SettingsContext';
 
 interface SmartMatchingFinderProps {
   profile: ClientProfile;
@@ -25,14 +26,10 @@ export const SmartMatchingFinder: React.FC<SmartMatchingFinderProps> = ({
   totalMatches,
   onScrollToResults,
 }) => {
+  const { siteContent } = useSettings();
   const [activeTabStep, setActiveTabStep] = useState<number>(0);
 
-  const promptSuggestions = [
-    'Casa no Condomínio EcoPark 3',
-    'Apartamento mobiliado Três Poderes',
-    'Casa ampla Parque das Mansões',
-    'Jardim Tropical para família',
-  ];
+  const promptSuggestions = siteContent.searchBox.suggestions;
 
   const hasAnyFilter =
     Boolean(profile.freeTextQuery) ||
@@ -61,7 +58,7 @@ export const SmartMatchingFinder: React.FC<SmartMatchingFinderProps> = ({
         <div className="p-4 sm:p-7 pb-4 sm:pb-5 border-b border-slate-200/80">
           <div className="flex items-start sm:items-center justify-between gap-3 mb-1.5">
             <label className="font-editorial text-lg min-[390px]:text-xl sm:text-3xl font-bold text-[#0B1220] tracking-tight leading-snug">
-              Qual imóvel você procura em Imperatriz?
+              {siteContent.searchBox.title}
             </label>
             {hasAnyFilter && (
               <button
@@ -74,7 +71,7 @@ export const SmartMatchingFinder: React.FC<SmartMatchingFinderProps> = ({
             )}
           </div>
           <p className="text-xs sm:text-sm text-slate-500 mb-4 leading-relaxed">
-            Descreva o que deseja — condomínio fechado no EcoPark 3, apartamento mobiliado no Três Poderes, casa ampla no Parque das Mansões ou bairro preferido.
+            {siteContent.searchBox.subtitle}
           </p>
 
           <div className="relative flex items-center group">
@@ -86,7 +83,7 @@ export const SmartMatchingFinder: React.FC<SmartMatchingFinderProps> = ({
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && onScrollToResults) onScrollToResults();
               }}
-              placeholder="Ex: Casa no EcoPark 3..."
+              placeholder={siteContent.searchBox.placeholder}
               className="w-full pl-10 sm:pl-12 pr-24 sm:pr-28 py-3 sm:py-3.5 rounded-xl bg-white border border-slate-300/90 text-base text-[#0B1220] placeholder:text-slate-400 outline-none focus:border-[#C9A227] focus:ring-2 focus:ring-[#C9A227]/20 transition-all shadow-xs"
             />
             {onScrollToResults && (

@@ -11,7 +11,8 @@ interface FinancingSimulatorProps {
 export const FinancingSimulator: React.FC<FinancingSimulatorProps> = ({
   propertyPrice = 680000,
 }) => {
-  const { settings } = useSettings();
+  const { settings, siteContent } = useSettings();
+  const fc = siteContent.financingSection;
   const [price, setPrice] = useState<number>(propertyPrice || 680000);
   const [downPaymentPercent, setDownPaymentPercent] = useState<number>(20);
   const [termYears, setTermYears] = useState<number>(20);
@@ -89,10 +90,10 @@ export const FinancingSimulator: React.FC<FinancingSimulatorProps> = ({
             </div>
             <div>
               <span className="text-xs font-semibold uppercase tracking-widest text-[#9A7A12] block">
-                Planejamento Financeiro
+                {fc.eyebrow}
               </span>
               <h3 className="font-editorial text-2xl font-bold text-[#0B1220]">
-                Simulador de Financiamento Imobiliário
+                {fc.title}
               </h3>
             </div>
           </div>
@@ -222,7 +223,7 @@ export const FinancingSimulator: React.FC<FinancingSimulatorProps> = ({
             </div>
 
             <p className="text-[11px] text-slate-400 leading-relaxed">
-              Valores referenciais. Taxas, seguros e condições variam conforme enquadramento bancário.
+              {fc.disclaimer}
             </p>
 
             <a
@@ -231,7 +232,7 @@ export const FinancingSimulator: React.FC<FinancingSimulatorProps> = ({
               rel="noopener noreferrer"
               className="w-full flex items-center justify-center gap-2 bg-[#C9A227] hover:bg-[#D4AF37] text-[#0B1220] font-bold py-3 rounded-md text-xs uppercase tracking-wider transition-colors"
             >
-              <span>Aprovar com Lucas Sarmento</span>
+              <span>{fc.ctaLabel}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </a>
           </div>
@@ -241,10 +242,10 @@ export const FinancingSimulator: React.FC<FinancingSimulatorProps> = ({
       <div>
         <div className="text-center max-w-2xl mx-auto mb-8">
           <span className="text-xs font-semibold uppercase tracking-widest text-[#9A7A12] block mb-2">
-            Bancos Parceiros
+            {fc.banksEyebrow}
           </span>
           <h4 className="font-editorial text-2xl font-bold text-[#0B1220]">
-            Simuladores Oficiais
+            {fc.banksTitle}
           </h4>
         </div>
 
