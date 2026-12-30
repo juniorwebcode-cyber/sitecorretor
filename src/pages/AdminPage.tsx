@@ -41,11 +41,35 @@ import {
   RotateCcw
 } from 'lucide-react';
 import { uploadImage, uploadMultipleImages, uploadVideoToBlob, uploadDocumentToBlob } from '../lib/storage';
-import { LUCAS_ASSETS, LUCAS_LOGO_URL, initialSiteSettings } from '../lib/seedData';
+import { LUCAS_ASSETS, LUCAS_LOGO_URL, initialSiteSettings, isDemoShowcaseProperty } from '../lib/seedData';
 import { FullSiteEditor } from '../components/admin/FullSiteEditor';
 
 interface AdminPageProps {
   navigate: (route: string) => void;
+}
+
+function formatAdminError(err: unknown, fallback: string): string {
+  const raw = err instanceof Error ? err.message : String(err || '');
+  if (!raw) return fallback;
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed.error === 'string') {
+      const msg = parsed.error.toLowerCase();
+      if (msg.includes('permission') || msg.includes('missing or insufficient')) {
+        return 'Permissão negada no banco de dados. Verifique as regras de segurança do Firestore.';
+      }
+      if (msg.includes('exceeds the maximum allowed size') || msg.includes('too large')) {
+        return 'O registro ficou grande demais para salvar. Use o upload de fotos pelo botão Adicionar Fotos.';
+      }
+      if (msg.includes('network') || msg.includes('offline') || msg.includes('unavailable')) {
+        return 'Sem conexão com o banco de dados. Verifique sua internet e tente novamente.';
+      }
+      return parsed.error;
+    }
+  } catch {
+    // not JSON
+  }
+  return raw;
 }
 
 export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
@@ -68,6 +92,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
     deleteLandingPage,
     leads,
     updateLeadStatus,
+    deleteLead,
     showingDemoProperties
   } = useSettings();
 
@@ -157,6 +182,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
 
   // Landing Page Modal
   const [lpModalOpen, setLpModalOpen] = useState(false);
+  const [editingLpId, setEditingLpId] = useState<string | null>(null);
+  const [lpSaving, setLpSaving] = useState(false);
+  const [lpError, setLpError] = useState('');
   const [lpForm, setLpForm] = useState<Partial<LandingPage>>({
     title: '',
     slug: '',
@@ -405,6 +433,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
       }));
     } catch (err: any) {
       console.error('Erro no upload de fotos:', err);
+      setDevError(formatAdminError(err, 'Falha ao enviar fotos para o Vercel Blob.'));
     } finally {
       setDevUploading(false);
       setDevUploadProgress('');
@@ -456,6 +485,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
         uploadedVideos.push(url);
       } catch (err: any) {
         console.error('Erro no upload de vídeo:', err);
+        setDevError(formatAdminError(err, 'Falha ao enviar vídeo para o Vercel Blob.'));
       }
     }
 
@@ -583,7 +613,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
       setDevModalOpen(false);
     } catch (err: any) {
       console.error('Erro ao salvar empreendimento:', err);
-      setDevError(err?.message || 'Erro ao salvar empreendimento no banco de dados. Tente novamente.');
+      setDevError(formatAdminError(err, 'Erro ao salvar empreendimento no banco de dados. Tente novamente.'));
     } finally {
       setDevSaving(false);
     }
@@ -1026,7 +1056,16 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800/60">
-                      {properties.map((p) => (
+                      {properties.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="py-12 px-6 text-center text-slate-400">
+                            <p className="font-cinzel text-base text-slate-200 mb-1">Nenhum imóvel cadastrado no momento</p>
+                            <p className="text-xs text-slate-500">
+                              Clique em <strong className="text-amber-400">Novo Imóvel</strong> acima para adicionar um imóvel permanentemente ao site e ao banco de dados.
+                            </p>
+                          </td>
+                        </tr>
+                      ) : properties.map((p) => (
                         <tr key={p.id} className="hover:bg-slate-900/40 transition-colors">
                           <td className="py-3 px-4">
                             <div className="flex items-center gap-3">
@@ -1046,7 +1085,19 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                           </td>
                           <td className="py-3 px-4 text-center">
                             <button
-                              onClick={() => updateProperty(p.id, { featured: !p.featured })}
+                              onClick={async () => {
+                                try {
+                                  await updateProperty(p.id, { featured: !p.featured });
+                                  showAdminNotice(
+                                    'success',
+                                    !p.featured
+                                      ? `"${p.title}" destacado permanentemente!`
+                                      : `Destaque removido de "${p.title}".`
+                                  );
+                                } catch (err) {
+                                  showAdminNotice('error', formatAdminError(err, 'Erro ao atualizar destaque.'));
+                                }
+                              }}
                               className={`p-1.5 rounded-lg transition-colors ${p.featured ? 'text-amber-400 bg-amber-500/10' : 'text-slate-600 hover:text-slate-400'}`}
                               title={p.featured ? 'Remover destaque' : 'Destacar na home'}
                             >
@@ -1055,7 +1106,19 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                           </td>
                           <td className="py-3 px-4 text-center">
                             <button
-                              onClick={() => updateProperty(p.id, { published: !p.published })}
+                              onClick={async () => {
+                                try {
+                                  await updateProperty(p.id, { published: !p.published });
+                                  showAdminNotice(
+                                    'success',
+                                    !p.published
+                                      ? `"${p.title}" publicado permanentemente no site!`
+                                      : `"${p.title}" movido para rascunho permanentemente.`
+                                  );
+                                } catch (err) {
+                                  showAdminNotice('error', formatAdminError(err, 'Erro ao atualizar status.'));
+                                }
+                              }}
                               className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase transition-all ${
                                 p.published ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-slate-800 text-slate-500'
                               }`}
@@ -1073,7 +1136,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                                 <ExternalLink className="w-4 h-4" />
                               </button>
                               <button
-                                onClick={() => duplicateProperty(p.id)}
+                                onClick={async () => {
+                                  try {
+                                    await duplicateProperty(p.id);
+                                    showAdminNotice('success', `Cópia de "${p.title}" criada permanentemente como rascunho!`);
+                                  } catch (err) {
+                                    showAdminNotice('error', formatAdminError(err, 'Erro ao duplicar imóvel.'));
+                                  }
+                                }}
                                 className="p-1.5 rounded-lg text-slate-400 hover:text-amber-400 hover:bg-white/5"
                                 title="Duplicar imóvel"
                               >
@@ -1116,9 +1186,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                                       try {
                                         await deleteProperty(p.id);
                                         setConfirmDeleteId(null);
-                                        showAdminNotice('success', `Imóvel "${p.title}" excluído permanentemente.`);
+                                        showAdminNotice('success', `Imóvel "${p.title}" excluído permanentemente para sempre.`);
                                       } catch (err: any) {
-                                        showAdminNotice('error', err?.message || 'Erro ao excluir imóvel.');
+                                        showAdminNotice('error', formatAdminError(err, 'Erro ao excluir imóvel.'));
                                       }
                                     }}
                                     className="text-[10px] font-bold text-rose-300 hover:text-white uppercase"
@@ -1250,7 +1320,19 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
 
                         <div className="flex items-center gap-2">
                           <button
-                            onClick={() => updateDevelopment(dev.id, { published: !dev.published })}
+                            onClick={async () => {
+                              try {
+                                await updateDevelopment(dev.id, { published: !dev.published });
+                                showAdminNotice(
+                                  'success',
+                                  !dev.published
+                                    ? `Empreendimento "${dev.name}" publicado permanentemente!`
+                                    : `Empreendimento "${dev.name}" ocultado permanentemente.`
+                                );
+                              } catch (err) {
+                                showAdminNotice('error', formatAdminError(err, 'Erro ao atualizar empreendimento.'));
+                              }
+                            }}
                             className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase transition-colors ${
                               dev.published
                                 ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25'
@@ -1323,7 +1405,25 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                 </div>
 
                 <button
-                  onClick={() => setLpModalOpen(true)}
+                  onClick={() => {
+                    const firstProp = properties[0];
+                    setEditingLpId(null);
+                    setLpError('');
+                    setLpForm({
+                      title: firstProp ? `Oportunidade Exclusiva: ${firstProp.title}` : '',
+                      slug: firstProp ? `oferta-${firstProp.slug}` : '',
+                      headline: firstProp?.title || '',
+                      subheadline: firstProp
+                        ? `Aluguel, venda e atendimento direto em ${firstProp.neighborhood} com Lucas Sarmento (@lucassarmento_corretor, CRECI-MA 8.354).`
+                        : 'Atendimento direto com Lucas Sarmento (@lucassarmento_corretor, CRECI-MA 8.354).',
+                      targetType: 'property',
+                      targetId: firstProp?.id || '',
+                      bannerImage: firstProp?.mainImage || LUCAS_ASSETS.housePergola,
+                      highlights: firstProp?.features?.slice(0, 4) || ['Aluguel, venda e compra em Imperatriz - MA'],
+                      published: true,
+                    });
+                    setLpModalOpen(true);
+                  }}
                   className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-md shadow-amber-500/20 transition-all self-start sm:self-auto"
                 >
                   <Plus className="w-4 h-4" />
@@ -1372,6 +1472,19 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                         >
                           {isCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                           <span>{isCopied ? 'Copiado!' : 'Copiar URL'}</span>
+                        </button>
+
+                        <button
+                          onClick={() => {
+                            setEditingLpId(lp.id);
+                            setLpError('');
+                            setLpForm({ ...lp });
+                            setLpModalOpen(true);
+                          }}
+                          className="py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-blue-400 text-xs font-semibold"
+                          title="Editar Landing Page"
+                        >
+                          <Edit className="w-4 h-4" />
                         </button>
 
                         <button
@@ -1483,7 +1596,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                               <td className="py-3 px-4">
                                 <select
                                   value={lead.status}
-                                  onChange={(e) => updateLeadStatus(lead.id, e.target.value as Lead['status'])}
+                                  onChange={async (e) => {
+                                    try {
+                                      await updateLeadStatus(lead.id, e.target.value as Lead['status']);
+                                      showAdminNotice('success', `Status de "${lead.name}" atualizado permanentemente.`);
+                                    } catch (err) {
+                                      showAdminNotice('error', formatAdminError(err, 'Erro ao atualizar status do lead.'));
+                                    }
+                                  }}
                                   className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-200 outline-none"
                                 >
                                   <option value="novo">Novo</option>
@@ -1495,15 +1615,49 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                                 </select>
                               </td>
                               <td className="py-3 px-4 text-right">
-                                <a
-                                  href={directLeadWa}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600/30 text-xs font-semibold"
-                                >
-                                  <MessageCircle className="w-3.5 h-3.5" />
-                                  <span>WhatsApp</span>
-                                </a>
+                                <div className="flex items-center justify-end gap-1.5">
+                                  <a
+                                    href={directLeadWa}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600/30 text-xs font-semibold"
+                                  >
+                                    <MessageCircle className="w-3.5 h-3.5" />
+                                    <span>WhatsApp</span>
+                                  </a>
+                                  {confirmDeleteId === lead.id ? (
+                                    <div className="flex items-center gap-1 bg-rose-500/15 border border-rose-500/40 rounded-lg px-2 py-1">
+                                      <button
+                                        onClick={async () => {
+                                          try {
+                                            await deleteLead(lead.id);
+                                            setConfirmDeleteId(null);
+                                            showAdminNotice('success', `Lead "${lead.name}" excluído permanentemente.`);
+                                          } catch (err) {
+                                            showAdminNotice('error', formatAdminError(err, 'Erro ao excluir lead.'));
+                                          }
+                                        }}
+                                        className="text-[10px] font-bold text-rose-300 hover:text-white uppercase"
+                                      >
+                                        Excluir
+                                      </button>
+                                      <button
+                                        onClick={() => setConfirmDeleteId(null)}
+                                        className="text-[10px] text-slate-400 hover:text-white ml-1"
+                                      >
+                                        Não
+                                      </button>
+                                    </div>
+                                  ) : (
+                                    <button
+                                      onClick={() => setConfirmDeleteId(lead.id)}
+                                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-white/5"
+                                      title="Excluir lead permanentemente"
+                                    >
+                                      <Trash2 className="w-3.5 h-3.5" />
+                                    </button>
+                                  )}
+                                </div>
                               </td>
                             </tr>
                           );
@@ -2058,9 +2212,19 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                 <p className="text-xs text-slate-400 mt-0.5">
                   Todos os campos são editáveis com valores em ponto/vírgula e sincronização permanente no banco de dados.
                 </p>
+                {editingPropertyId && isDemoShowcaseProperty({ id: editingPropertyId }) && (
+                  <p className="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-1.5 mt-2">
+                    Ao salvar, este exemplo será convertido em um imóvel real permanente no banco de dados e os demais exemplos sairão automaticamente.
+                  </p>
+                )}
               </div>
               <button
-                onClick={() => setPropertyModalOpen(false)}
+                type="button"
+                onClick={() => {
+                  setPropertyModalOpen(false);
+                  setEditingPropertyId(null);
+                  setPropError('');
+                }}
                 className="text-slate-400 hover:text-white p-1"
               >
                 <X className="w-5 h-5" />
@@ -2135,16 +2299,23 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                   };
 
                   if (editingPropertyId) {
+                    const wasDemo = isDemoShowcaseProperty({ id: editingPropertyId });
                     await updateProperty(editingPropertyId, payload);
-                    showAdminNotice('success', `Imóvel "${cleanTitle}" atualizado permanentemente no banco de dados!`);
+                    showAdminNotice(
+                      'success',
+                      wasDemo
+                        ? `Imóvel "${cleanTitle}" salvo permanentemente como imóvel real no banco de dados e no site!`
+                        : `Imóvel "${cleanTitle}" atualizado permanentemente no banco de dados e no site!`
+                    );
                   } else {
                     await addProperty(payload);
-                    showAdminNotice('success', `Imóvel "${cleanTitle}" cadastrado e salvo permanentemente no site!`);
+                    showAdminNotice('success', `Imóvel "${cleanTitle}" cadastrado permanentemente no banco de dados e no site!`);
                   }
+                  setEditingPropertyId(null);
                   setPropertyModalOpen(false);
                 } catch (err: any) {
                   console.error('Erro ao salvar imóvel:', err);
-                  setPropError(err?.message || 'Erro ao gravar imóvel no banco de dados. Verifique a conexão e tente novamente.');
+                  setPropError(formatAdminError(err, 'Erro ao gravar imóvel no banco de dados. Verifique a conexão e tente novamente.'));
                 } finally {
                   setPropSaving(false);
                 }
@@ -2460,11 +2631,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                 {/* Upload & Cover URL Controls */}
                 <div className="flex flex-col sm:flex-row gap-2">
                   <input
-                    type="url"
+                    type="text"
                     value={propForm.mainImage || ''}
                     onChange={(e) => setPropForm({ ...propForm, mainImage: e.target.value })}
                     className="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-100 outline-none focus:border-amber-500"
-                    placeholder="URL da foto de capa (https://...)"
+                    placeholder="URL da foto de capa (https://... ou upload acima)"
                   />
                   <label className="px-3.5 py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold cursor-pointer flex items-center justify-center gap-1.5 shrink-0 transition-colors">
                     <ImagePlus className="w-4 h-4 text-amber-400" />
@@ -2483,7 +2654,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                 {/* Manual Extra Photo URL */}
                 <div className="flex gap-2">
                   <input
-                    type="url"
+                    type="text"
                     placeholder="Ou adicione URL de foto extra à galeria (https://...)"
                     value={manualPropImageUrl}
                     onChange={(e) => setManualPropImageUrl(e.target.value)}
@@ -2554,7 +2725,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                 </label>
                 <div className="flex gap-2">
                   <input
-                    type="url"
+                    type="text"
                     value={propForm.videoUrl || ''}
                     onChange={(e) => setPropForm({ ...propForm, videoUrl: e.target.value })}
                     className="flex-1 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100 outline-none focus:border-amber-500"
@@ -2763,7 +2934,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                 <button
                   type="button"
                   disabled={propSaving}
-                  onClick={() => setPropertyModalOpen(false)}
+                  onClick={() => {
+                    setPropertyModalOpen(false);
+                    setEditingPropertyId(null);
+                    setPropError('');
+                  }}
                   className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-slate-300 disabled:opacity-50"
                 >
                   Cancelar
@@ -2788,9 +2963,17 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
           <div className="relative w-full max-w-lg bg-[#0d121f] border border-amber-500/30 rounded-2xl p-6 sm:p-8 max-h-[90vh] overflow-y-auto space-y-5">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h3 className="font-cinzel text-xl font-bold text-white">
-                Nova Landing Page Comercial
+                {editingLpId ? 'Editar Landing Page Comercial' : 'Nova Landing Page Comercial'}
               </h3>
-              <button onClick={() => setLpModalOpen(false)} className="text-slate-400 hover:text-white p-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setLpModalOpen(false);
+                  setEditingLpId(null);
+                  setLpError('');
+                }}
+                className="text-slate-400 hover:text-white p-1"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -2798,12 +2981,26 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
+                if (!lpForm.title?.trim()) {
+                  setLpError('Informe o título da Landing Page.');
+                  return;
+                }
+                setLpSaving(true);
+                setLpError('');
                 try {
-                  await addLandingPage(lpForm as any);
+                  if (editingLpId) {
+                    await updateLandingPage(editingLpId, lpForm);
+                    showAdminNotice('success', `Landing Page "${lpForm.title}" atualizada permanentemente!`);
+                  } else {
+                    await addLandingPage(lpForm as any);
+                    showAdminNotice('success', `Landing Page "${lpForm.title}" criada e publicada permanentemente!`);
+                  }
+                  setEditingLpId(null);
                   setLpModalOpen(false);
-                  showAdminNotice('success', 'Landing Page criada e publicada permanentemente!');
                 } catch (err: any) {
-                  showAdminNotice('error', err?.message || 'Erro ao criar Landing Page.');
+                  setLpError(formatAdminError(err, 'Erro ao salvar Landing Page.'));
+                } finally {
+                  setLpSaving(false);
                 }
               }}
               className="space-y-4"
@@ -2898,7 +3095,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                 </label>
                 <div className="flex gap-2">
                   <input
-                    type="url"
+                    type="text"
                     placeholder="https://..."
                     value={lpForm.bannerImage || ''}
                     onChange={(e) => setLpForm({ ...lpForm, bannerImage: e.target.value })}
@@ -2920,7 +3117,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                           const url = await uploadImage(file, settings.logoUrl, true);
                           setLpForm((prev) => ({ ...prev, bannerImage: url }));
                         } catch (err: any) {
-                          showAdminNotice('error', err?.message || 'Erro ao enviar banner da Landing Page.');
+                          setLpError(formatAdminError(err, 'Erro ao enviar banner da Landing Page.'));
                         } finally {
                           setLpBannerUploading(false);
                           e.target.value = '';
@@ -2931,19 +3128,32 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                 </div>
               </div>
 
+              {lpError && (
+                <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs">
+                  {lpError}
+                </div>
+              )}
+
               <div className="pt-3 border-t border-slate-800 flex justify-end gap-3">
                 <button
                   type="button"
-                  onClick={() => setLpModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-slate-300"
+                  disabled={lpSaving}
+                  onClick={() => {
+                    setLpModalOpen(false);
+                    setEditingLpId(null);
+                    setLpError('');
+                  }}
+                  className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-slate-300 disabled:opacity-50"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wider"
+                  disabled={lpSaving || lpBannerUploading}
+                  className="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wider disabled:opacity-50 flex items-center gap-2"
                 >
-                  Gerar Landing Page
+                  {lpSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>{lpSaving ? 'Salvando...' : editingLpId ? 'Salvar Alterações' : 'Gerar Landing Page'}</span>
                 </button>
               </div>
             </form>
@@ -3217,7 +3427,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                 {/* Add Photo by URL */}
                 <div className="flex gap-2">
                   <input
-                    type="url"
+                    type="text"
                     placeholder="Ou cole a URL de uma foto (https://...)"
                     value={manualDevImageUrl}
                     onChange={(e) => setManualDevImageUrl(e.target.value)}
@@ -3327,7 +3537,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ navigate }) => {
                 {/* Add Video by URL (YouTube, Vimeo, Vercel Blob URL) */}
                 <div className="flex gap-2">
                   <input
-                    type="url"
+                    type="text"
                     placeholder="Ou cole a URL de um vídeo (YouTube, Vimeo ou MP4 direto)..."
                     value={manualDevVideoUrl}
                     onChange={(e) => setManualDevVideoUrl(e.target.value)}

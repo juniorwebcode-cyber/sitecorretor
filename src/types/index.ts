@@ -185,6 +185,8 @@ export interface SiteSettings {
   avatarUrl?: string;
   confirmationNotice?: string;
   catalogInitialized?: boolean;
+  propertiesManaged?: boolean;
+  deletedDemoIds?: string[];
   updatedAt: string;
 }
 
